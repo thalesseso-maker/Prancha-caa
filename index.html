@@ -348,15 +348,16 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)closeEd()});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(tab==='cfg'&&!ed)render()}}catch(e){}
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));let r=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!r&&!ed){r=true;location.reload()}})}
 /* ---------- cantar e falar ---------- */
-/* Frases cantadas em duas notas (inspirado na Terapia de Entonação Melódica). Áudios: eSpeak NG + MBROLA br3, notas lá2/dó3. */
-const CANTO=[{"id":"ola","n":1,"s":[["O",0,120,0],["LÁ",1,680,0]],"d":1540},{"id":"agua","n":1,"s":[["Á",1,120,0],["GUA",0,680,0]],"d":1540},{"id":"bom-dia","n":1,"s":[["BOM",0,120,0],["DI",1,720,1],["A",0,1280,1]],"d":2140},{"id":"estou-bem","n":1,"s":[["ES",0,120,0],["TOU",1,680,0],["BEM",1,1280,1]],"d":2140},{"id":"tenho-dor","n":1,"s":[["TE",1,120,0],["NHO",0,680,0],["DOR",1,1280,1]],"d":2140},{"id":"quero-agua","n":2,"s":[["QUE",1,120,0],["RO",0,680,0],["Á",1,1280,1],["GUA",0,1840,1]],"d":2700},{"id":"quero-cafe","n":2,"s":[["QUE",1,120,0],["RO",0,680,0],["CA",0,1280,1],["FÉ",1,1840,1]],"d":2700},{"id":"quero-dormir","n":2,"s":[["QUE",1,120,0],["RO",0,680,0],["DOR",0,1280,1],["MIR",1,1840,1]],"d":2700},{"id":"eu-te-amo","n":2,"s":[["EU",0,120,0],["TE",0,720,1],["A",1,1320,2],["MO",0,1880,2]],"d":2740},{"id":"vamos-passear","n":2,"s":[["VA",1,120,0],["MOS",0,680,0],["PAS",0,1280,1],["SE",0,1840,1],["AR",1,2400,1]],"d":3260},{"id":"ate-amanha","n":2,"s":[["A",0,120,0],["TÉ",1,680,0],["A",0,1280,1],["MA",0,1840,1],["NHÃ",1,2400,1]],"d":3260},{"id":"quero-conversar","n":2,"s":[["QUE",1,120,0],["RO",0,680,0],["CON",0,1280,1],["VER",0,1840,1],["SAR",1,2400,1]],"d":3260},{"id":"preciso-ajuda","n":3,"s":[["PRE",0,120,0],["CI",1,680,0],["SO",0,1240,0],["DE",0,1840,1],["A",0,2440,2],["JU",1,3000,2],["DA",0,3560,2]],"d":4420},{"id":"quero-banheiro","n":3,"s":[["QUE",1,120,0],["RO",0,680,0],["IR",1,1280,1],["AO",0,1880,2],["BA",0,2480,3],["NHEI",1,3040,3],["RO",0,3600,3]],"d":4460},{"id":"mudar-posicao","n":3,"s":[["QUE",1,120,0],["RO",0,680,0],["MU",0,1280,1],["DAR",1,1840,1],["DE",0,2440,2],["PO",0,3040,3],["SI",0,3600,3],["ÇÃO",1,4160,3]],"d":5020},{"id":"falar-familia","n":3,"s":[["QUE",1,120,0],["RO",0,680,0],["FA",0,1280,1],["LAR",1,1840,1],["COM",0,2440,2],["A",0,3040,3],["FA",0,3640,4],["MÍ",1,4200,4],["LIA",0,4760,4]],"d":5620}];
+/* Frases em duas notas (inspirado na Terapia de Entonação Melódica). Voz: a do aparelho (Ajustes); melodia: tom de apoio lá3/dó4. */
+const CANTO=[{"id":"ola","n":1,"s":[["O",0,0,0],["LÁ",1,0,0]]},{"id":"agua","n":1,"s":[["Á",1,0,0],["GUA",0,0,0]]},{"id":"bom-dia","n":1,"s":[["BOM",0,0,0],["DI",1,0,1],["A",0,0,1]]},{"id":"estou-bem","n":1,"s":[["ES",0,0,0],["TOU",1,0,0],["BEM",1,0,1]]},{"id":"tenho-dor","n":1,"s":[["TE",1,0,0],["NHO",0,0,0],["DOR",1,0,1]]},{"id":"quero-agua","n":2,"s":[["QUE",1,0,0],["RO",0,0,0],["Á",1,0,1],["GUA",0,0,1]]},{"id":"quero-cafe","n":2,"s":[["QUE",1,0,0],["RO",0,0,0],["CA",0,0,1],["FÉ",1,0,1]]},{"id":"quero-dormir","n":2,"s":[["QUE",1,0,0],["RO",0,0,0],["DOR",0,0,1],["MIR",1,0,1]]},{"id":"eu-te-amo","n":2,"s":[["EU",0,0,0],["TE",0,0,1],["A",1,0,2],["MO",0,0,2]]},{"id":"vamos-passear","n":2,"s":[["VA",1,0,0],["MOS",0,0,0],["PAS",0,0,1],["SE",0,0,1],["AR",1,0,1]]},{"id":"ate-amanha","n":2,"s":[["A",0,0,0],["TÉ",1,0,0],["A",0,0,1],["MA",0,0,1],["NHÃ",1,0,1]]},{"id":"quero-conversar","n":2,"s":[["QUE",1,0,0],["RO",0,0,0],["CON",0,0,1],["VER",0,0,1],["SAR",1,0,1]]},{"id":"preciso-ajuda","n":3,"s":[["PRE",0,0,0],["CI",1,0,0],["SO",0,0,0],["DE",0,0,1],["A",0,0,2],["JU",1,0,2],["DA",0,0,2]]},{"id":"quero-banheiro","n":3,"s":[["QUE",1,0,0],["RO",0,0,0],["IR",1,0,1],["AO",0,0,2],["BA",0,0,3],["NHEI",1,0,3],["RO",0,0,3]]},{"id":"mudar-posicao","n":3,"s":[["QUE",1,0,0],["RO",0,0,0],["MU",0,0,1],["DAR",1,0,1],["DE",0,0,2],["PO",0,0,3],["SI",0,0,3],["ÇÃO",1,0,3]]},{"id":"falar-familia","n":3,"s":[["QUE",1,0,0],["RO",0,0,0],["FA",0,0,1],["LAR",1,0,1],["COM",0,0,2],["A",0,0,3],["FA",0,0,4],["MÍ",1,0,4],["LIA",0,0,4]]}];
 const LV=['','Nível 1 · frases curtas','Nível 2 · frases médias','Nível 3 · frases longas'];
-const STEPS=[['Ouvir','Ouça a melodia e bata na bola a cada sílaba (de preferência com a mão esquerda).'],['Cantar junto','Cante junto com a voz, batendo em cada sílaba.'],['Completar','A voz começa e para no meio. Complete a frase cantando, no ritmo das batidas.'],['Sem apoio','Agora só as batidas. Cante a frase inteira sem a voz de apoio.'],['Falar','Ouça a frase falada. Depois fale você, sem cantar.']];
+const STEPS=[['Ouvir','Ouça a frase e depois a melodia. Bata na bola a cada sílaba (de preferência com a mão esquerda).'],['Cantar junto','Cante a frase junto com a melodia, batendo em cada sílaba.'],['Completar','A melodia começa e para no meio. Complete a frase cantando, no ritmo das batidas.'],['Sem apoio','Agora só as batidas. Cante a frase inteira sem a melodia.'],['Falar','Ouça a frase falada. Depois fale você, sem cantar.']];
 let MP=st('caa-canto-v1',[]);const saveMP=()=>sto('caa-canto-v1',MP);
 const czOpt=Object.assign({tempo:1},st('caa-canto-opt',{}));
 let cz={v:'fr',id:null,step:1,show:false,ended:false};
 const parseX=x=>{const s=[];let t=120;x.trim().split(/\s+/).forEach((w,wi)=>{w.split('-').filter(Boolean).forEach(p=>{s.push([p.replace(/\*/g,'').toUpperCase(),p.startsWith('*')?1:0,t,wi]);t+=600});t+=40});return{s,d:t+300}};
-const phr=id=>{const b=CANTO.find(p=>p.id===id);if(b)return{...b,b:1};const m=MP.find(p=>p.id===id);return m?{id,...parseX(m.x),b:0}:null};
+const toX=b=>{const w=[];b.s.forEach(x=>(w[x[3]]??=[]).push((x[1]?'*':'')+x[0].toLowerCase()));return w.filter(Boolean).map(a=>a.join('-')).join(' ')};
+const phr=id=>{const b=CANTO.find(p=>p.id===id);if(b)return{id,n:b.n,...parseX(toX(b)),b:1};const m=MP.find(p=>p.id===id);return m?{id,...parseX(m.x),b:0}:null};
 const phText=p=>{const w=[];p.s.forEach(x=>w[x[3]]=(w[x[3]]||'')+x[0]);return w.filter(Boolean).join(' ')};
 const UNS=new Set('A O AS OS E DE DO DA DOS DAS EM NO NA NOS NAS COM TE ME SE LHE UM UMA QUE POR AO EU MEU MINHA'.split(' '));
 const autoX=t=>t.trim().toUpperCase().split(/\s+/).filter(Boolean).map(w=>{const sy=w.replace(/\*/g,'').split('-').filter(Boolean);let h;const ac=sy.findIndex(s=>/[ÁÉÍÓÚÂÊÔÃÕ]/.test(s));
@@ -367,20 +368,21 @@ const mini=p=>{const w=p.s.length*14+6;return `<svg class="mini" viewBox="0 0 ${
 /* som */
 let AC=null;const actx=()=>{try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
 const tone=(f,ms,g=.16,type='triangle')=>{const c=actx();if(!c)return;const t=c.currentTime,d=ms/1000,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.03);v.gain.setValueAtTime(g,t+Math.max(.04,d-.08));v.gain.linearRampToValueAtTime(0,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.02)};
+const note2=(f,ms)=>{tone(f,ms,.13,'sine');tone(f*2,ms,.035,'sine');tone(f*3,ms,.012,'sine')};
+const speakDev=(t,rate,cb)=>{let done=false;const fin=()=>{if(!done){done=true;cb&&cb(true)}};try{const s=window.speechSynthesis,vs=ptVoices(),v=vs.find(v=>v.voiceURI===opt.voice)||vs[0];if(!s||!v){cb&&cb(false);return}
+ if(au){qid++;au.pause()}s.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=rate;u.onend=fin;u.onerror=fin;s.speak(u);TM.push(setTimeout(fin,1500+t.length*160/rate))}catch(e){cb&&cb(false)}};
 const tick=()=>{tone(1320,60,.14,'sine');tone(660,90,.08,'sine')};
 let TM=[],cAu=null,run=0;
 const hl=i=>{document.querySelectorAll('.mel.big .sy').forEach((e,j)=>e.classList.toggle('on',j===i));const p=document.querySelector('.pad');if(p&&i>=0){p.classList.add('on');setTimeout(()=>p.classList.remove('on'),240)}};
 const czStop=()=>{run++;TM.forEach(clearTimeout);TM=[];if(cAu){cAu.pause();cAu=null}try{speechSynthesis.cancel()}catch(e){}hl(-1)};
 const insT=m=>{const e=document.querySelector('.ins');if(e)e.textContent=m};
-const czPlay=()=>{czStop();const p=phr(cz.id);if(!p)return;const r=run,k=czOpt.tempo,s=cz.step;actx();
- if(s===5){const after=()=>{if(r===run)insT('Agora fale você, sem cantar.')};
-  if(p.b){const a=new Audio('audio/canto/fala-'+p.id+'.mp3');a.playbackRate=k;cAu=a;a.onended=after;a.play().catch(()=>note('O som foi bloqueado. Toque de novo em Começar.'))}
-  else if(device(phText(p).toLowerCase()))TM.push(setTimeout(after,1500+p.s.length*300));else{note('Sem voz do aparelho para esta frase. Fale você o modelo.');after()}return}
+const czPlay=()=>{czStop();const p=phr(cz.id);if(!p)return;const r=run,k=czOpt.tempo,s=cz.step;actx();const txt=phText(p).toLowerCase();
+ const noV=()=>note('Este aparelho não tem voz em português. Instale em Configurações › Idioma › Saída de texto para fala.');
+ if(s===5){speakDev(txt,opt.rate*k,ok=>{if(r!==run)return;if(!ok)noV();insT('Agora fale você, sem cantar.')});return}
  const n=p.s.length,cut=s===3?Math.max(1,Math.floor(n/2)):s===4?0:n;
- const go=()=>{p.s.forEach((x,i)=>TM.push(setTimeout(()=>{if(r!==run)return;hl(i);if(i>=cut)tick();else if(!p.b)tone(x[1]?262:220,520/k)},x[2]/k)));
-  if(p.b&&cut<n)TM.push(setTimeout(()=>{if(r===run&&cAu)cAu.pause()},(p.s[cut][2]-20)/k));
-  TM.push(setTimeout(()=>{if(r===run){hl(-1);insT(s===1?'Toque em Começar para ouvir de novo, ou passe para o próximo passo.':'Muito bem. Repita quantas vezes quiser.')}},p.d/k))};
- if(p.b&&cut>0){const a=new Audio('audio/canto/canto-'+p.id+'.mp3');a.playbackRate=k;try{a.preservesPitch=true}catch(e){}cAu=a;let ok=false;a.onplaying=()=>{if(!ok){ok=true;go()}};a.play().catch(()=>note('O som foi bloqueado. Toque de novo em Começar.'))}
+ const go=()=>{if(r!==run)return;const t0=p.s[0][2];p.s.forEach((x,i)=>TM.push(setTimeout(()=>{if(r!==run)return;hl(i);if(i>=cut)tick();else note2(x[1]?440:370,540/k)},(x[2]-t0)/k)));
+  TM.push(setTimeout(()=>{if(r===run){hl(-1);insT(s===1?'Toque em Começar para ouvir de novo, ou passe para o próximo passo.':'Muito bem. Repita quantas vezes quiser.')}},(p.d-t0)/k))};
+ if(s===1){insT('Ouça a frase…');speakDev(txt,opt.rate*.8*k,ok=>{if(r!==run)return;if(!ok)noV();insT('Agora a melodia: bata a cada sílaba.');TM.push(setTimeout(go,500))})}
  else go()};
 /* gravação (fica só na memória do aparelho) */
 let REC=null,recT=0,recCb=null,myURL=null;
@@ -420,7 +422,7 @@ V.can=()=>{const seg=`<div class="tools seg"><button class="tb" data-c="v" data-
  return `<div class="head"><div><h1>Cantar e falar</h1><p>Frases cantadas em duas notas, com batida, para ajudar a sair a fala.</p></div></div>${seg}
  ${[1,2,3].map(l=>`<h2 class="sec">${LV[l]}</h2><div class="plist">${CANTO.filter(p=>p.n===l).map(card).join('')}</div>`).join('')}
  <h2 class="sec">Minhas frases</h2><div class="plist">${MP.map(m=>card(phr(m.id))).join('')}<button class="pc addc" data-c="newph"><b>+ NOVA FRASE</b></button></div>
- <p class="note">Baseado na Terapia de Entonação Melódica: as sílabas fortes são cantadas na nota alta. As frases novas tocam em tom de apoio, sem voz.</p>`};
+ <p class="note">Baseado na Terapia de Entonação Melódica: a frase é falada com a voz do aparelho (escolhida em Ajustes) e a melodia em duas notas marca as sílabas; as sílabas fortes ficam na nota alta.</p>`};
 /* diálogos */
 let cd=null;
 const dl2=$('dlg2');
@@ -450,7 +452,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(cd&&b.closest('#dlg2')){
   if(c==='cdx'){closeCd();return}
   if(c==='cddel'){if(!cd.del){cd.del=true;keepCd();drawCd();return}if(cd.t==='ph'){MP=MP.filter(m=>m.id!==cd.id);saveMP();closeCd();czGo('fr')}else{try{await mTx('readwrite',o=>o.delete(cd.id))}catch(_){}await loadSongs();closeCd();czGo('mus')}return}
-  if(c==='cdhear'){const p=parseX(cd.x);czStop();const r=run;p.s.forEach(x=>TM.push(setTimeout(()=>{if(r===run)tone(x[1]?262:220,520)},x[2])));return}
+  if(c==='cdhear'){const p=parseX(cd.x);czStop();const r=run;speakDev(phText(p).toLowerCase(),opt.rate*.8,()=>{if(r!==run)return;const t0=p.s[0]?p.s[0][2]:0;p.s.forEach(x=>TM.push(setTimeout(()=>{if(r===run)note2(x[1]?440:370,540)},x[2]-t0+400)))});return}
   if(c==='cdrec'){keepCd();if(REC){REC.stop();return}const k=v;cd.rec=k;drawCd();await recStart(bl=>{if(!cd)return;cd[k]=bl;cd.rec=null;drawCd()});if(!REC&&cd){cd.rec=null;drawCd()}return}
   if(c==='cdplay'){keepCd();playBlob(cd[v]);return}
   if(c==='cdfile'){keepCd();cd.pick=v;$('afile').click();return}
