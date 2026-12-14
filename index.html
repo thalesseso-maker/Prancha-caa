@@ -95,6 +95,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-tem
 .sym button{border:0;border-radius:12px;background:var(--bg);aspect-ratio:1;display:grid;place-items:center;padding:6px}
 .sym button[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc) inset}
 .sym svg{width:100%;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.krow{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px;position:sticky;top:var(--hh,170px);z-index:2}.krow .sp{font-size:20px;background:var(--acc);color:#1c2230}
 .tools.end{justify-content:flex-end}.tb.ok{background:var(--acc);color:#1c2230;box-shadow:none}.tb.del{color:#b3261e}
 .head div p{margin-top:4px}
 </style>
@@ -238,7 +239,7 @@ const body=['CABEÇA','OLHOS','BOCA / DENTES','GARGANTA','PEITO','BARRIGA','COST
 const pc=['#bfe6cf','#cfeac0','#e2edb2','#f1eca6','#f9df92','#fbd07f','#f9bc74','#f5a56a','#ef8e63','#e8795e','#de6559'];
 const V={
 dor:()=>`<div class="head"><div><h1>Dor e corpo</h1><p>Onde dói e quanto dói</p></div></div><h2 class="sec" style="margin-top:0">Quanta dor?</h2><div class="pain">${pc.map((c,n)=>`<button data-i="${reg({t:'DOR '+n,c:'ne'})}" style="background:${c}">${n}</button>`).join('')}</div><div class="painl"><span>0 sem dor</span><span>5 moderada</span><span>10 pior dor possível</span></div><h2 class="sec">Onde é?</h2><div class="abc" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${body.map(b=>`<button class="k f" style="font-size:17px;background:var(--se2)" data-i="${reg({t:b,c:'se'})}">${b}</button>`).join('')}</div>`,
-abc:()=>`<div class="head"><div><h1>Letras</h1><p>Escreva palavras e frases; use ESPAÇO entre as palavras e toque em Falar para ouvir tudo.</p></div></div><div class="abc">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZÇ'].map(l=>`<button class="k ${'AEIOU'.includes(l)?'v':''}" data-l="${l}">${l}</button>`).join('')}</div><h2 class="sec">Números</h2><div class="abc">${[...'1234567890'].map(n=>`<button class="k n" data-l="${n}">${n}</button>`).join('')}<button class="k f" data-l=" ">ESPAÇO</button></div>`,
+abc:()=>`<div class="head"><div><h1>Letras</h1><p>Escreva palavras e frases; use ESPAÇO entre as palavras e toque em Falar para ouvir tudo.</p></div></div><div class="krow"><button class="k f sp" data-l=" ">ESPAÇO</button><button class="k f" data-bk="1">APAGAR LETRA</button></div><div class="abc">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZÇ'].map(l=>`<button class="k ${'AEIOU'.includes(l)?'v':''}" data-l="${l}">${l}</button>`).join('')}</div><h2 class="sec">Números</h2><div class="abc">${[...'1234567890'].map(n=>`<button class="k n" data-l="${n}">${n}</button>`).join('')}</div>`,
 cfg:()=>{const vs=ptVoices();return `<div class="head"><div><h1>Ajustes</h1></div></div>
 <h2 class="sec" style="margin-top:0">Voz</h2><p class="note" style="margin:0 0 8px">Toque numa voz para escolher e ouvir um exemplo.</p><div class="tools">${vs.map(v=>`<button class="tb" data-voice="${esc(v.voiceURI)}" aria-pressed="${opt.voice===v.voiceURI||(opt.voice==='auto'&&v===vs[0])}">${esc(v.name)}${v.localService?'':' (precisa de internet)'}</button>`).join('')}<button class="tb" data-voice="rec" aria-pressed="${opt.voice==='rec'||!vs.length}">Voz gravada (sem internet)</button></div>
 ${vs.length?'':'<p class="note">Nenhuma voz em português encontrada neste aparelho. No Android, instale em Configurações › Idioma › Saída de texto para fala.</p>'}
@@ -298,6 +299,7 @@ document.addEventListener('click',e=>{
  if(b.id==='exp'){const blob=new Blob([JSON.stringify({v:2,D,IMG})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prancha-caa-copia.json';document.body.appendChild(a);a.click();a.remove();return}
  if(b.id==='imp'){$('bk').click();return}
  if(b.id==='rst'){if(!rstArm){rstArm=true;render();return}D={};for(const[s]of SEC)D[s]=defaults(s);IMG={};save();saveImg();rstArm=false;render();return}
+ if(b.dataset.bk){$('back').click();return}
  if(b.dataset.l!==undefined){const l=b.dataset.l,last=msg[msg.length-1];
   if(l==' '){if(last&&last.w2&&!last.t.endsWith(' ')){last.t+=' ';renderMsg()}return}
   if(last&&last.w2)last.t+=l;else msg.push({t:l,w2:true});renderMsg();return}
