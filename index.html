@@ -82,6 +82,21 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-tem
  .pain{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.c{transition:none}}
+.pen{position:absolute;top:6px;right:6px;background:var(--ink);color:var(--bg);border-radius:999px;font-size:12px;font-weight:700;padding:3px 9px}
+.addc{box-shadow:0 0 0 2px var(--line) inset;border:2px dashed var(--mute)}.addc::before{display:none}
+#dlg{position:fixed;inset:0;background:#0009;z-index:20;display:grid;place-items:center;padding:16px}
+#dlg[hidden]{display:none}
+#dlg .box{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;width:min(520px,100%);max-height:92vh;overflow:auto;display:grid;gap:12px;box-shadow:0 10px 40px #0006}
+#dlg h2{margin:0;font-size:22px}
+#dlg label{display:grid;gap:6px;font-weight:700}
+#dlg input{font:inherit;font-size:18px;min-height:48px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:var(--bg);color:var(--ink);text-transform:uppercase}
+.prev{display:grid;place-items:center}.prev .md{width:140px}
+.sym{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;max-height:240px;overflow:auto;padding:2px}
+.sym button{border:0;border-radius:12px;background:var(--bg);aspect-ratio:1;display:grid;place-items:center;padding:6px}
+.sym button[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc) inset}
+.sym svg{width:100%;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tools.end{justify-content:flex-end}.tb.ok{background:var(--acc);color:#1c2230;box-shadow:none}.tb.del{color:#b3261e}
+.head div p{margin-top:4px}
 </style>
 </head>
 <body class="s2">
@@ -101,7 +116,9 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-tem
  <aside class="rail" id="rail"></aside>
  <section id="view"></section>
 </main>
+<div id="dlg" hidden></div>
 <input type="file" accept="image/*" id="file" class="hide">
+<input type="file" accept="application/json,.json" id="bk" class="hide">
 <script>
 {
 const I={
@@ -151,87 +168,153 @@ viol:'<circle cx="24" cy="36" r="9"/><circle cx="24" cy="23" r="7"/><circle cx="
 pin:'<path d="M24 44S10 30 10 19a14 14 0 0 1 28 0c0 11-14 25-14 25z"/><circle cx="24" cy="19" r="5"/>',
 casa:'<path d="M5 22L24 6l19 16"/><path d="M10 18v24h28V18"/><path d="M20 42V30h8v12"/>'
 };
-const sv=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${I[k]}</svg>`;
-const note=m=>{const n=document.getElementById('snd');if(n){n.textContent=m;n.hidden=!m}};
-const key=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const CL=new Set(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "agua", "andar", "assistir", "b", "banheiro", "barriga", "beber-agua", "boca-ou-dentes", "braco-ou-mao", "c", "cabeca", "cansado", "cantar", "com-medo", "comer", "costas", "d", "descansar", "dor-0", "dor-1", "dor-10", "dor-2", "dor-3", "dor-4", "dor-5", "dor-6", "dor-7", "dor-8", "dor-9", "dor", "dormir", "e", "equipe", "escrever", "espere", "estou-bem", "estou-mal", "estudar", "eu", "f", "falar", "familia", "fazer-exercicios", "fisioterapia", "frio-ou-calor", "g", "garganta", "h", "i", "ir-a-praia", "ir-ao-dentista", "ir-ao-medico", "j", "k", "l", "lado-direito", "lado-esquerdo", "m", "minha-casa", "mudar-de-posicao", "musicoterapia", "n", "nao-sei", "nao", "o", "obrigado", "ola-ou-tchau", "olhos", "ombro", "orar", "p", "passear", "pe", "peito", "perna", "preciso-de-ajuda", "q", "quadril", "quero-conversar", "quero", "r", "remedio", "repita-por-favor", "s", "sim", "t", "telefone", "televisao", "u", "v", "varrer-a-casa", "voce", "w", "x", "y", "z"]);
-let au=null,qid=0;
-const clips=parts=>{const id=++qid;if(au){au.pause();au=null}
- const ks=parts.flatMap(p=>p.w2?[...p.t.toLowerCase()].map(key):[key(p.s)]).filter(Boolean);
- const next=i=>{if(id!==qid||i>=ks.length)return;const a=new Audio('audio/'+ks[i]+'.mp3');a.playbackRate=opt.rate;au=a;a.onended=()=>next(i+1);a.onerror=()=>next(i+1);a.play().catch(()=>{note('O som foi bloqueado. Toque de novo em Falar.')})};next(0)};
-const sayWeb=t=>{const s=window.speechSynthesis;if(!s)return false;try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=opt.rate;const vs=s.getVoices();const v=vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;s.speak(u);return true}catch(e){return false}};
-const say=parts=>{note('');const t=parts.map(p=>p.s).join(' ');
- const ks=parts.flatMap(p=>p.w2?[...p.t.toLowerCase()].map(key):[key(p.s)]).filter(Boolean);
- if(ks.every(k=>CL.has(k))){clips(parts);return}
- if(au){qid++;au.pause()}
- if(!sayWeb(t))note('Sem voz para nomes novos neste aparelho. Mostre a frase na tela.')};
+Object.assign(I,{
+cafe:'<path d="M8 18h26v12a10 10 0 0 1-10 10h-6A10 10 0 0 1 8 30z"/><path d="M34 21h3a5 5 0 0 1 0 10h-3"/><path d="M16 6c-2 3 2 5 0 8M24 6c-2 3 2 5 0 8"/>',
+suco:'<path d="M14 14h20l-3 30H17z"/><path d="M15 24h18"/><path d="M27 14l5-10h6"/>',
+leite:'<path d="M14 16l4-8h12l4 8v28H14z"/><path d="M14 16h20"/><path d="M19 28h10"/>',
+pao:'<path d="M6 26c0-9 8-14 18-14s18 5 18 14v12H6z"/><path d="M15 22l3 6M23 20l3 6M31 22l3 6"/>',
+fruta:'<path d="M24 15c-4-3-14-3-16 6-2 10 5 21 11 21 2 0 3-1 5-1s3 1 5 1c6 0 13-11 11-21-2-9-12-9-16-6z"/><path d="M24 15c0-4 2-7 5-9"/>',
+sopa:'<path d="M6 22h36a18 16 0 0 1-36 0z"/><path d="M14 44h20"/><path d="M18 6c-2 3 2 5 0 8M26 6c-2 3 2 5 0 8M34 6c-2 3 2 5 0 8"/>',
+estrela:'<path d="M24 5l5.6 12 13 1.4-9.8 8.8 2.8 12.8L24 33.5 12.4 40l2.8-12.8-9.8-8.8 13-1.4z"/>',
+pessoa:'<circle cx="24" cy="15" r="8"/><path d="M8 44v-5a16 16 0 0 1 32 0v5"/>'
+});
+const ICONS=Object.keys(I).filter(k=>!['check','x','q','hour'].includes(k));
+const $=id=>document.getElementById(id);
+const sv=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${I[k]||I.estrela}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const key=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const spoken=t=>t.toLowerCase().replace(' / ',' ou ').replace('(a)','').replace('d’água',"d'água");
 const st=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const sto=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const opt=Object.assign({tap:true,size:'s2',rate:.95},st('caa-opt',{}));
-let photos=st('caa-fotos-v1',{});
-let people=st('caa-pessoas',[]);let places=st('caa-lugares',['MINHA CASA']);
-let tab=st('caa-tab','ess');
-let msg=[];let edit=false;let editing=null;
-const yn=[['check','SIM','sim'],['x','NÃO','nao'],['q','NÃO SEI','ns'],['hour','ESPERE','esp']];
-const ess=[['eu','EU','pe'],['voce','VOCÊ','pe'],['fam','FAMÍLIA','pe'],['eq','EQUIPE','pe'],
-['quero','QUERO','ac'],['hand','PRECISO DE AJUDA','ac'],['pos','MUDAR DE POSIÇÃO','ac'],['cama','DESCANSAR','ac'],
-['agua','ÁGUA','ne'],['comer','COMER','ne'],['wc','BANHEIRO','ne'],['rem','REMÉDIO','ne'],['dor','DOR','ne'],['term','FRIO / CALOR','ne'],['tel','TELEFONE','ne'],['tv','TELEVISÃO','ne'],
-['bem','ESTOU BEM','se'],['mal','ESTOU MAL','se'],['cans','CANSADO(A)','se'],['medo','COM MEDO','se'],
-['wave','OLÁ / TCHAU','so'],['cor','OBRIGADO(A)','so'],['conv','QUERO CONVERSAR','so'],['rep','REPITA, POR FAVOR','so']];
-const act=[['agua','BEBER ÁGUA','ac'],['comer','COMER','ac'],['lua','DORMIR','ac'],['falar','FALAR','ac'],['andar','ANDAR','ac'],['halt','FAZER EXERCÍCIOS','ac'],
-['escr','ESCREVER','ac'],['livro','ESTUDAR','ac'],['nota','CANTAR','ac'],['tv','ASSISTIR','ac'],['orar','ORAR','ac'],['broom','VARRER A CASA','ac'],
-['passeio','PASSEAR','ac'],['praia','IR À PRAIA','ac'],['med','IR AO MÉDICO','ac'],['dente','IR AO DENTISTA','ac']];
-const lug=[['fisio','FISIOTERAPIA','lu'],['viol','MUSICOTERAPIA','lu'],];
+const sto=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){note('A memória do aparelho encheu. Remova algumas fotos.');return false}};
+const note=m=>{const n=$('snd');n.textContent=m;n.hidden=!m};
+/* ---------- dados ---------- */
+const SEC=[['ess','Essencial','Toque para falar. Junte figuras: eu + quero + água.','estrela'],['pes','Pessoas','Família, amigos e equipe','pessoa'],['ati','Atividades','O que eu quero fazer','estrela'],['com','Comidas e bebidas','O que eu quero comer ou beber','comer'],['lug','Lugares e terapias','Aonde eu quero ir','pin']];
+const DEF={
+ess:[['eu','EU','pe'],['voce','VOCÊ','pe'],['fam','FAMÍLIA','pe'],['eq','EQUIPE','pe'],['quero','QUERO','ac'],['hand','PRECISO DE AJUDA','ac'],['pos','MUDAR DE POSIÇÃO','ac'],['cama','DESCANSAR','ac'],['agua','ÁGUA','ne'],['comer','COMER','ne'],['wc','BANHEIRO','ne'],['rem','REMÉDIO','ne'],['dor','DOR','ne'],['term','FRIO / CALOR','ne'],['tel','TELEFONE','ne'],['tv','TELEVISÃO','ne'],['bem','ESTOU BEM','se'],['mal','ESTOU MAL','se'],['cans','CANSADO(A)','se'],['medo','COM MEDO','se'],['wave','OLÁ / TCHAU','so'],['cor','OBRIGADO(A)','so'],['conv','QUERO CONVERSAR','so'],['rep','REPITA, POR FAVOR','so']],
+pes:[],
+ati:[['agua','BEBER ÁGUA','ac'],['comer','COMER','ac'],['lua','DORMIR','ac'],['falar','FALAR','ac'],['andar','ANDAR','ac'],['halt','FAZER EXERCÍCIOS','ac'],['escr','ESCREVER','ac'],['livro','ESTUDAR','ac'],['nota','CANTAR','ac'],['tv','ASSISTIR','ac'],['orar','ORAR','ac'],['broom','VARRER A CASA','ac'],['passeio','PASSEAR','ac'],['praia','IR À PRAIA','ac'],['med','IR AO MÉDICO','ac'],['dente','IR AO DENTISTA','ac']],
+com:[['agua','ÁGUA','ne'],['cafe','CAFÉ','ne'],['suco','SUCO','ne'],['leite','LEITE','ne'],['pao','PÃO','ne'],['fruta','FRUTA','ne'],['comer','ARROZ E FEIJÃO','ne'],['sopa','SOPA','ne']],
+lug:[['fisio','FISIOTERAPIA','lu'],['viol','MUSICOTERAPIA','lu'],['casa','MINHA CASA','lu']]};
+const SC={ess:'ne',pes:'pe',ati:'ac',com:'ne',lug:'lu'};
+let uid=Date.now();const nid=()=>'u'+(uid++).toString(36);
+const defaults=s=>DEF[s].map(([k,t,c])=>({id:s+'-'+key(t),t,k,c}));
+let D=st('caa-dados-v2',null);
+if(!D){D={};for(const[s]of SEC)D[s]=defaults(s);
+ const oldP=st('caa-pessoas',[]),oldF=st('caa-fotos-v1',{}),oldL=st('caa-lugares',[]);
+ const im={};
+ for(const n of oldP){const id=nid();D.pes.push({id,t:n,k:'pessoa',c:'pe'});if(oldF[n])im[id]=oldF[n]}
+ for(const n of oldL)if(!D.lug.some(x=>x.t===n))D.lug.push({id:nid(),t:n,k:'pin',c:'lu'});
+ sto('caa-img-v2',Object.assign(st('caa-img-v2',{}),im));sto('caa-dados-v2',D)}
+for(const[s]of SEC)if(!D[s])D[s]=defaults(s);
+let IMG=st('caa-img-v2',{});
+const save=()=>sto('caa-dados-v2',D);
+const saveImg=()=>sto('caa-img-v2',IMG);
+const opt=Object.assign({tap:true,size:'s2',rate:.95,voice:'auto'},st('caa-opt',{}));
+let tab=st('caa-tab','ess');if(!['ess','pes','ati','com','lug','dor','abc','cfg'].includes(tab))tab='ess';
+let msg=[],edit=false,items=[];
+/* ---------- voz ---------- */
+const CL=new Set(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "agua", "andar", "arroz-e-feijao", "assistir", "b", "banheiro", "barriga", "beber-agua", "boca-ou-dentes", "braco-ou-mao", "c", "cabeca", "cafe", "cansado", "cantar", "com-medo", "comer", "costas", "d", "descansar", "dor-0", "dor-1", "dor-10", "dor-2", "dor-3", "dor-4", "dor-5", "dor-6", "dor-7", "dor-8", "dor-9", "dor", "dormir", "e", "equipe", "escrever", "espere", "estou-bem", "estou-mal", "estudar", "eu", "f", "falar", "familia", "fazer-exercicios", "fisioterapia", "frio-ou-calor", "fruta", "g", "garganta", "h", "i", "ir-a-praia", "ir-ao-dentista", "ir-ao-medico", "j", "k", "l", "lado-direito", "lado-esquerdo", "leite", "m", "minha-casa", "mudar-de-posicao", "musicoterapia", "n", "nao-sei", "nao", "o", "obrigado", "ola-ou-tchau", "olhos", "ombro", "orar", "p", "pao", "passear", "pe", "peito", "perna", "preciso-de-ajuda", "q", "quadril", "quero-conversar", "quero", "r", "remedio", "repita-por-favor", "s", "sim", "sopa", "suco", "t", "telefone", "televisao", "u", "v", "varrer-a-casa", "voce", "w", "x", "y", "z"]);
+let au=null,qid=0;
+const clips=ks=>{const id=++qid;if(au){au.pause();au=null}
+ const next=i=>{if(id!==qid||i>=ks.length)return;const a=new Audio('audio/'+ks[i]+'.mp3');a.playbackRate=opt.rate;au=a;a.onended=()=>next(i+1);a.onerror=()=>next(i+1);a.play().catch(()=>note('O som foi bloqueado. Toque de novo em Falar.'))};next(0)};
+const ptVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)).sort((a,b)=>(/BR/i.test(b.lang)-/BR/i.test(a.lang)))}catch(e){return[]}};
+const device=(t,uri)=>{try{const s=window.speechSynthesis;if(!s)return false;const vs=ptVoices();const v=vs.find(v=>v.voiceURI===(uri||opt.voice))||vs[0];if(!v)return false;
+ if(au){qid++;au.pause()}s.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=opt.rate;s.speak(u);return true}catch(e){return false}};
+const say=parts=>{note('');const t=parts.map(p=>p.s).join(' ');
+ const ks=parts.flatMap(p=>p.w2?[key(p.s)]:[key(p.s)]).filter(Boolean);
+ const rec=ks.length&&ks.every(k=>CL.has(k));
+ const lk=parts.flatMap(p=>p.w2?[...p.t.toLowerCase()].map(key):[key(p.s)]).filter(Boolean);
+ if(opt.voice==='rec'&&rec){clips(ks);return}
+ if(device(t))return;
+ if(rec){clips(ks);return}
+ if(lk.every(k=>CL.has(k))){clips(lk);note('Sem voz do aparelho: as letras são lidas uma a uma.');return}
+ note('Este aparelho não tem voz em português instalada. Mostre a frase na tela.')};
+/* ---------- telas ---------- */
+const reg=o=>{items.push(o);return items.length-1};
+const md=it=>IMG[it.id]?`<span class="md photo"><img alt="" src="${esc(IMG[it.id])}"></span>`:`<span class="md">${sv(it.k)}</span>`;
+const card=(it,s)=>{const c=it.c||SC[s];const i=reg({...it,c,s});return `<button class="c" data-i="${i}" style="--k:var(--${c});--k2:var(--${c}2)">${md(it)}<b>${esc(it.t)}</b>${edit?'<span class="pen">Editar</span>':''}</button>`};
+const sec=(s,title,sub)=>`<div class="head"><div><h1>${title}</h1><p>${edit?'Toque num item para mudar nome, foto ou símbolo.':sub}</p></div><div class="tools"><button class="tb" id="ed" aria-pressed="${edit}">${edit?'Pronto':'Editar'}</button></div></div>${!D[s].length&&!edit?'<p class="empty">Nada cadastrado ainda. Toque em Editar e depois em Adicionar.</p>':''}<div class="grid">${D[s].map(it=>card(it,s)).join('')}${edit?`<button class="c addc" data-add="${s}"><span class="md">${sv('estrela').replace(I.estrela,'<path d="M24 10v28M10 24h28"/>')}</span><b>ADICIONAR</b></button>`:''}</div>`;
 const body=['CABEÇA','OLHOS','BOCA / DENTES','GARGANTA','PEITO','BARRIGA','COSTAS','OMBRO','BRAÇO / MÃO','QUADRIL','PERNA','PÉ','LADO DIREITO','LADO ESQUERDO'];
 const pc=['#bfe6cf','#cfeac0','#e2edb2','#f1eca6','#f9df92','#fbd07f','#f9bc74','#f5a56a','#ef8e63','#e8795e','#de6559'];
-const tabs=[['ess','Essencial'],['pes','Pessoas'],['ati','Atividades e lugares'],['dor','Dor e corpo'],['abc','Letras'],['cfg','Ajustes']];
-const items=[];
-const reg=(o)=>{items.push(o);return items.length-1};
-const cell=(k,t,c)=>{const i=reg({t,k,c});return `<button class="c" data-i="${i}" style="--k:var(--${c});--k2:var(--${c}2)"><span class="md">${sv(k)}</span><b>${esc(t)}</b></button>`};
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const pcell=n=>{const i=reg({t:n,c:'pe',p:n});const ph=photos[n];return `<button class="c" data-i="${i}" data-photo="${esc(n)}" style="--k:var(--pe);--k2:var(--pe2)"><span class="md photo">${ph?`<img alt="" src="${esc(ph)}">`:sv('eu').replace('<path d="M44 32H30M35 27l-5 5 5 5"/>','')}</span><b>${esc(n)}</b>${edit?`<span class="rm" data-rm="p" data-n="${esc(n)}">Remover</span>`:''}</button>`};
 const V={
-ess:()=>`<div class="head"><h1>Essencial</h1><p>Toque para falar. Junte figuras: eu + quero + água.</p></div><div class="grid">${ess.map(a=>cell(...a)).join('')}</div>`,
-pes:()=>`<div class="head"><h1>Minhas pessoas</h1><div class="tools"><button class="tb" id="ed" aria-pressed="${edit}">${edit?'Pronto':'Editar'}</button></div></div>${edit?'<p class="note" style="margin:0 0 12px">Toque numa pessoa para escolher a foto. Tudo fica guardado só neste aparelho.</p>':''}${!people.length&&!edit?'<p class="empty">Nenhuma pessoa cadastrada. Toque em Editar para adicionar nomes e fotos.</p>':''}<div class="grid">${people.map(pcell).join('')}${edit?'<form class="add" data-f="p"><input name="n" maxlength="30" placeholder="Nome" aria-label="Nome da pessoa" required><button class="tb">Adicionar</button></form>':''}</div>`,
-ati:()=>`<div class="head"><h1>O que eu quero fazer</h1><div class="tools"><button class="tb" id="ed" aria-pressed="${edit}">${edit?'Pronto':'Editar lugares'}</button></div></div><div class="grid">${act.map(a=>cell(...a)).join('')}</div><h2 class="sec">Terapias e lugares</h2><div class="grid">${lug.map(a=>cell(...a)).join('')}${places.map(p=>{const i=reg({t:p,k:p=='MINHA CASA'?'casa':'pin',c:'lu'});return `<button class="c" data-i="${i}" style="--k:var(--lu);--k2:var(--lu2)"><span class="md">${sv(p=='MINHA CASA'?'casa':'pin')}</span><b>${esc(p)}</b>${edit?`<span class="rm" data-rm="l" data-n="${esc(p)}">Remover</span>`:''}</button>`}).join('')}${edit?'<form class="add" data-f="l"><input name="n" maxlength="30" placeholder="Bairro ou lugar" aria-label="Nome do lugar" required><button class="tb">Adicionar</button></form>':''}</div>`,
-dor:()=>`<div class="head"><h1>Dor e corpo</h1><p>Onde dói e quanto dói</p></div><h2 class="sec" style="margin-top:0">Quanta dor?</h2><div class="pain">${pc.map((c,n)=>`<button data-i="${reg({t:'DOR '+n,c:'ne',w:1})}" style="background:${c}">${n}</button>`).join('')}</div><div class="painl"><span>0 sem dor</span><span>5 moderada</span><span>10 pior dor possível</span></div><h2 class="sec">Onde é?</h2><div class="abc" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${body.map(b=>`<button class="k f" style="font-size:17px;background:var(--se2)" data-i="${reg({t:b,c:'se',w:1})}">${b}</button>`).join('')}</div>`,
-abc:()=>`<div class="head"><h1>Letras</h1><p>Soletre uma palavra; toque em espaço para começar outra.</p></div><div class="abc">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZÇ'].map(l=>`<button class="k ${'AEIOU'.includes(l)?'v':''}" data-l="${l}">${l}</button>`).join('')}</div><h2 class="sec">Números</h2><div class="abc">${[...'1234567890'].map(n=>`<button class="k n" data-l="${n}">${n}</button>`).join('')}<button class="k f" data-l=" ">ESPAÇO</button></div>`,
-cfg:()=>`<div class="head"><h1>Ajustes</h1></div><h2 class="sec" style="margin-top:0">Falar ao tocar em cada figura</h2><div class="tools"><button class="tb" data-o="tap" data-v="1" aria-pressed="${opt.tap}">Sim</button><button class="tb" data-o="tap" data-v="0" aria-pressed="${!opt.tap}">Não, só no botão Falar</button></div><h2 class="sec">Tamanho das figuras</h2><div class="tools">${[['s1','Pequeno'],['s2','Médio'],['s3','Grande']].map(([v,l])=>`<button class="tb" data-o="size" data-v="${v}" aria-pressed="${opt.size==v}">${l}</button>`).join('')}</div><h2 class="sec">Velocidade da voz</h2><div class="tools">${[[.75,'Devagar'],[.95,'Normal'],[1.15,'Rápida']].map(([v,l])=>`<button class="tb" data-o="rate" data-v="${v}" aria-pressed="${opt.rate==v}">${l}</button>`).join('')}</div><p class="note">As figuras fixas têm áudio gravado e funcionam sem internet. Nomes de pessoas e lugares cadastrados usam a voz do próprio aparelho. Palavras soletradas são faladas letra por letra. Confira se o celular não está no silencioso.</p><p class="note">Símbolos: desenhos originais deste material (não são PCS nem ARASAAC). Nomes e fotos ficam só neste aparelho; nada é enviado para a internet.</p>`};
-const $=id=>document.getElementById(id);
-const renderMsg=()=>{$('msg').innerHTML=msg.length?msg.map(m=>{const ic=m.p?(photos[m.p]?`<img alt="" src="${esc(photos[m.p])}">`:''):(m.k?sv(m.k):'');return `<span class="chip ${ic?'':'w'}" style="--k:var(--${m.c||'gr'})">${ic}${esc(m.t)}</span>`}).join(''):'<span class="ph">Toque nas figuras para montar a frase</span>'};
-const render=()=>{items.length=0;document.body.className=opt.size+(edit?' edit':'');
+dor:()=>`<div class="head"><div><h1>Dor e corpo</h1><p>Onde dói e quanto dói</p></div></div><h2 class="sec" style="margin-top:0">Quanta dor?</h2><div class="pain">${pc.map((c,n)=>`<button data-i="${reg({t:'DOR '+n,c:'ne'})}" style="background:${c}">${n}</button>`).join('')}</div><div class="painl"><span>0 sem dor</span><span>5 moderada</span><span>10 pior dor possível</span></div><h2 class="sec">Onde é?</h2><div class="abc" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${body.map(b=>`<button class="k f" style="font-size:17px;background:var(--se2)" data-i="${reg({t:b,c:'se'})}">${b}</button>`).join('')}</div>`,
+abc:()=>`<div class="head"><div><h1>Letras</h1><p>Escreva palavras e frases; use ESPAÇO entre as palavras e toque em Falar para ouvir tudo.</p></div></div><div class="abc">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZÇ'].map(l=>`<button class="k ${'AEIOU'.includes(l)?'v':''}" data-l="${l}">${l}</button>`).join('')}</div><h2 class="sec">Números</h2><div class="abc">${[...'1234567890'].map(n=>`<button class="k n" data-l="${n}">${n}</button>`).join('')}<button class="k f" data-l=" ">ESPAÇO</button></div>`,
+cfg:()=>{const vs=ptVoices();return `<div class="head"><div><h1>Ajustes</h1></div></div>
+<h2 class="sec" style="margin-top:0">Voz</h2><p class="note" style="margin:0 0 8px">Toque numa voz para escolher e ouvir um exemplo.</p><div class="tools">${vs.map(v=>`<button class="tb" data-voice="${esc(v.voiceURI)}" aria-pressed="${opt.voice===v.voiceURI||(opt.voice==='auto'&&v===vs[0])}">${esc(v.name)}${v.localService?'':' (precisa de internet)'}</button>`).join('')}<button class="tb" data-voice="rec" aria-pressed="${opt.voice==='rec'||!vs.length}">Voz gravada (sem internet)</button></div>
+${vs.length?'':'<p class="note">Nenhuma voz em português encontrada neste aparelho. No Android, instale em Configurações › Idioma › Saída de texto para fala.</p>'}
+<h2 class="sec">Falar ao tocar em cada figura</h2><div class="tools"><button class="tb" data-o="tap" data-v="1" aria-pressed="${opt.tap}">Sim</button><button class="tb" data-o="tap" data-v="0" aria-pressed="${!opt.tap}">Não, só no botão Falar</button></div>
+<h2 class="sec">Tamanho das figuras</h2><div class="tools">${[['s1','Pequeno'],['s2','Médio'],['s3','Grande']].map(([v,l])=>`<button class="tb" data-o="size" data-v="${v}" aria-pressed="${opt.size==v}">${l}</button>`).join('')}</div>
+<h2 class="sec">Velocidade da voz</h2><div class="tools">${[[.75,'Devagar'],[.95,'Normal'],[1.15,'Rápida']].map(([v,l])=>`<button class="tb" data-o="rate" data-v="${v}" aria-pressed="${opt.rate==v}">${l}</button>`).join('')}</div>
+<h2 class="sec">Cópia de segurança</h2><p class="note" style="margin:0 0 8px">Salve um arquivo com seus itens e fotos para passar para outro aparelho.</p><div class="tools"><button class="tb" id="exp">Salvar cópia</button><button class="tb" id="imp">Carregar cópia</button><button class="tb" id="rst">${rstArm?'Toque de novo para confirmar':'Voltar ao padrão'}</button></div>
+<p class="note">Nomes e fotos ficam só neste aparelho; nada é enviado para a internet. Símbolos: desenhos originais (não são PCS nem ARASAAC).</p>`}};
+let rstArm=false;
+const tabs=[...SEC.map(([k,l])=>[k,l]),['dor','Dor e corpo'],['abc','Letras'],['cfg','Ajustes']];
+const renderMsg=()=>{$('msg').innerHTML=msg.length?msg.map(m=>{const ic=m.id&&IMG[m.id]?`<img alt="" src="${esc(IMG[m.id])}">`:(m.k?sv(m.k):'');return `<span class="chip ${ic?'':'w'}" style="--k:var(--${m.c||'gr'})">${ic}${esc(m.t)}</span>`}).join(''):'<span class="ph">Toque nas figuras para montar a frase</span>'};
+const render=()=>{items=[];document.body.className=opt.size+(edit?' edit':'');
  $('tabs').innerHTML=tabs.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k==tab}">${l}</button>`).join('');
- $('rail').innerHTML=yn.map(([k,t,c])=>`<button class="yn ${c}" data-y="${t}">${sv(k)}${t}</button>`).join('');
- $('view').innerHTML=(V[tab]||V.ess)();renderMsg()};
+ $('rail').innerHTML=[['check','SIM','sim'],['x','NÃO','nao'],['q','NÃO SEI','ns'],['hour','ESPERE','esp']].map(([k,t,c])=>`<button class="yn ${c}" data-y="${t}">${sv(k)}${t}</button>`).join('');
+ const s=SEC.find(x=>x[0]==tab);$('view').innerHTML=s?sec(...s):V[tab]();renderMsg()};
 const add=o=>{msg.push(o);renderMsg();if(opt.tap)say([{s:spoken(o.t)}])};
-document.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){const n=r.dataset.n;if(r.dataset.rm=='p'){people=people.filter(x=>x!==n);delete photos[n];sto('caa-pessoas',people);sto('caa-fotos-v1',photos)}else{places=places.filter(x=>x!==n);sto('caa-lugares',places)}render();return}
- const b=e.target.closest('button');if(!b||b.closest('form'))return;
- if(b.dataset.t){tab=b.dataset.t;sto('caa-tab',tab);edit=false;render();return}
+/* ---------- edição ---------- */
+let ed=null;// {s,id,t,k,img,del}
+const openEd=(s,id)=>{const it=id?D[s].find(x=>x.id===id):null;ed={s,id,t:it?it.t:'',k:it?it.k:(SEC.find(x=>x[0]==s)[3]),img:id?IMG[id]||null:null,del:false,pick:false};drawEd();$('dlg').hidden=false;setTimeout(()=>$('dn').focus(),30)};
+const drawEd=()=>{const e=ed,c=SC[e.s];$('dlg').innerHTML=`<form class="box" id="edf" style="--k:var(--${c});--k2:var(--${c}2)"><h2>${e.id?'Editar item':'Novo item'}</h2>
+<div class="prev"><span class="md ${e.img?'photo':''}">${e.img?`<img alt="" src="${esc(e.img)}">`:sv(e.k)}</span></div>
+<label>Nome<input id="dn" maxlength="40" value="${esc(e.t)}" required></label>
+<div class="tools"><button type="button" class="tb" id="dph">${e.img?'Trocar foto':'Usar foto'}</button>${e.img?'<button type="button" class="tb" id="dnoph">Usar símbolo</button>':''}<button type="button" class="tb" id="dsym" aria-pressed="${e.pick}">Escolher símbolo</button></div>
+${e.pick?`<div class="sym">${ICONS.map(k=>`<button type="button" data-sym="${k}" aria-pressed="${!e.img&&e.k===k}">${sv(k)}</button>`).join('')}</div>`:''}
+${e.id?`<div class="tools"><button type="button" class="tb" id="dl">◀ Mover</button><button type="button" class="tb" id="dr">Mover ▶</button><button type="button" class="tb del" id="dx">${e.del?'Toque de novo para excluir':'Excluir'}</button></div>`:''}
+<div class="tools end"><button type="button" class="tb" id="dc">Cancelar</button><button class="tb ok">Salvar</button></div></form>`};
+const closeEd=()=>{$('dlg').hidden=true;ed=null};
+const loadImg=async f=>{try{if(window.createImageBitmap)return await createImageBitmap(f)}catch(e){}
+ return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)})};
+const toThumb=async f=>{const img=await loadImg(f);const w=img.width||img.naturalWidth,h=img.height||img.naturalHeight,s=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=320;
+ c.getContext('2d').drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,320,320);return c.toDataURL('image/jpeg',.8)};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ed)return;
+ try{ed.img=await toThumb(f);ed.t=$('dn').value;drawEd()}catch(err){note('Não consegui abrir essa foto. Tente outra ou tire uma nova.')}};
+document.addEventListener('submit',e=>{e.preventDefault();if(!ed)return;const t=$('dn').value.trim().toUpperCase().slice(0,40);if(!t)return;
+ let it=ed.id&&D[ed.s].find(x=>x.id===ed.id);
+ if(!it){it={id:nid(),c:SC[ed.s]};D[ed.s].push(it)}
+ it.t=t;it.k=ed.k;if(ed.img)IMG[it.id]=ed.img;else delete IMG[it.id];
+ save();saveImg();closeEd();render()});
+document.addEventListener('click',e=>{
+ if(e.target.id==='dlg'){closeEd();return}
+ const b=e.target.closest('button');if(!b)return;
+ if(ed&&b.closest('#dlg')){const id=b.id,a=D[ed.s],ix=a.findIndex(x=>x.id===ed.id);ed.t=$('dn').value;
+  if(id==='dph'){$('file').click();return}
+  if(id==='dnoph'){ed.img=null;drawEd();return}
+  if(id==='dsym'){ed.pick=!ed.pick;drawEd();return}
+  if(b.dataset.sym){ed.k=b.dataset.sym;ed.img=null;drawEd();return}
+  if(id==='dc'){closeEd();return}
+  if(id==='dl'||id==='dr'){const j=ix+(id==='dl'?-1:1);if(j>=0&&j<a.length){[a[ix],a[j]]=[a[j],a[ix]];save();render()}return}
+  if(id==='dx'){if(!ed.del){ed.del=true;drawEd();return}a.splice(ix,1);delete IMG[ed.id];save();saveImg();closeEd();render();return}
+  return}
+ if(b.dataset.t){tab=b.dataset.t;sto('caa-tab',tab);edit=false;rstArm=false;render();return}
  if(b.dataset.y){add({t:b.dataset.y,c:'gr'});return}
- if(b.id=='ed'){edit=!edit;render();return}
+ if(b.id==='ed'){edit=!edit;render();return}
+ if(b.dataset.add){openEd(b.dataset.add);return}
+ if(b.dataset.voice){opt.voice=b.dataset.voice;sto('caa-opt',opt);render();if(opt.voice==='rec')clips(['eu','quero','agua']);else device('Olá, eu quero água.',opt.voice);return}
  if(b.dataset.o){const o=b.dataset.o,v=b.dataset.v;opt[o]=o=='tap'?v=='1':o=='rate'?+v:v;sto('caa-opt',opt);render();return}
+ if(b.id==='exp'){const blob=new Blob([JSON.stringify({v:2,D,IMG})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prancha-caa-copia.json';document.body.appendChild(a);a.click();a.remove();return}
+ if(b.id==='imp'){$('bk').click();return}
+ if(b.id==='rst'){if(!rstArm){rstArm=true;render();return}D={};for(const[s]of SEC)D[s]=defaults(s);IMG={};save();saveImg();rstArm=false;render();return}
  if(b.dataset.l!==undefined){const l=b.dataset.l,last=msg[msg.length-1];
-  if(l==' '){if(last&&last.w2){say([{s:spoken(last.t),t:last.t,w2:true}]);last.w2=false;last.sp=true}return}
-  if(last&&last.w2)last.t+=l;else msg.push({t:l,w2:true});renderMsg();if(opt.tap)say([{s:l.toLowerCase()}]);return}
+  if(l==' '){if(last&&last.w2&&!last.t.endsWith(' ')){last.t+=' ';renderMsg()}return}
+  if(last&&last.w2)last.t+=l;else msg.push({t:l,w2:true});renderMsg();return}
  if(b.dataset.i!==undefined){const o=items[+b.dataset.i];
-  if(edit&&o.p){editing=o.p;$('file').click();return}
-  if(edit)return;
+  if(edit&&o.s){openEd(o.s,o.id);return}
   add({...o});b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),250)}
 });
-$('say').onclick=e=>{e.stopPropagation();if(msg.length)say(msg.map(m=>({s:spoken(m.t),t:m.t,w2:m.w2||m.sp})))};
+$('bk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j&&j.D){D=j.D;for(const[s]of SEC)if(!D[s])D[s]=defaults(s);IMG=j.IMG||{};save();saveImg();render();note('Cópia carregada.')}}catch(err){note('Esse arquivo não é uma cópia da prancha.')}};
+$('say').onclick=e=>{e.stopPropagation();if(msg.length)say(msg.map(m=>({s:spoken(m.t.trim()),t:m.t.trim(),w2:m.w2})).filter(p=>p.s))};
 $('back').onclick=e=>{e.stopPropagation();const l=msg[msg.length-1];if(l&&l.w2&&l.t.length>1)l.t=l.t.slice(0,-1);else msg.pop();renderMsg()};
 $('clr').onclick=e=>{e.stopPropagation();msg=[];renderMsg()};
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!editing)return;
- try{const img=await createImageBitmap(f);const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=240;
- c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,240,240);photos[editing]=c.toDataURL('image/jpeg',.82);sto('caa-fotos-v1',photos)}catch(err){}
- render()};
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.n.value.trim().toUpperCase().slice(0,30);if(!v)return;
- if(f.dataset.f=='p'){if(!people.includes(v)){people.push(v);sto('caa-pessoas',people)}}else if(!places.includes(v)){places.push(v);sto('caa-lugares',places)}render();const n=document.querySelector('.add input');if(n)n.focus()});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)closeEd()});
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(tab==='cfg'&&!ed)render()}}catch(e){}
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));let r=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!r&&!ed){r=true;location.reload()}})}
 render();
 }
+
 </script>
 </body>
 </html>
