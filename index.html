@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prancha CAA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c2b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prancha CAA">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;src:url(fonts/ah-400.woff2) format("woff2")}@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;src:url(fonts/ah-700.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#15181d);--card:light-dark(#ffffff,#1f242b);--ink:light-dark(#1c2230,#eef0f3);--mute:light-dark(#5d6573,#a7adb7);--line:light-dark(#e3ded3,#2e343d);
+--bar:#1c2b3a;--barink:#fff;--acc:#f0b429;
+--pe:#d9a31a;--pe2:light-dark(#fff3d1,#3a3118);--ac:#2f8a5f;--ac2:light-dark(#e2f3ea,#16332a);--ne:#d2693c;--ne2:light-dark(#fce8dd,#3d2519);--se:#3a6fb5;--se2:light-dark(#e3ecf8,#1a2a40);--so:#b9487e;--so2:light-dark(#f8e3ee,#3b1c2c);--lu:#7a5fa8;--lu2:light-dark(#eee8f7,#2a2240);--gr:#6b7280;--gr2:light-dark(#eef0f2,#262b33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",Verdana,Arial,sans-serif;overflow-x:clip;--sz:132px}
+body.s1{--sz:104px}body.s3{--sz:170px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--bar);color:var(--barink);position:sticky;top:0;z-index:5;box-shadow:0 4px 18px #0003}
+.tw{max-width:1280px;margin:0 auto;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.msg{min-height:76px;background:#ffffff14;border:2px solid #ffffff2e;border-radius:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px}
+.msg .ph{color:#ffffffa0;font-size:18px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1c2230;border-radius:12px;padding:6px 12px 6px 6px;font-weight:700;font-size:18px;border-bottom:4px solid var(--k,#999)}
+.chip svg,.chip img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+.chip.w{padding-left:12px;letter-spacing:.06em}
+.acts{display:flex;gap:8px}
+.ab{min-width:64px;height:64px;border-radius:16px;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;padding:6px 10px;gap:2px}
+.ab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ab.say{background:var(--acc);color:#1c2230;min-width:96px}
+.tabs{max-width:1280px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;overflow-x:auto}
+.tab{flex:none;border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:#ffffff14;color:#fff;font-weight:700;font-size:16px}
+.tab[aria-selected=true]{background:#fff;color:#1c2230}
+main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
+.rail{display:grid;gap:12px;align-content:start;position:sticky;top:180px}
+.yn{border:0;border-radius:20px;min-height:96px;display:flex;align-items:center;gap:12px;padding:12px 16px;font-weight:700;font-size:24px;color:#fff;box-shadow:0 3px 0 #0002}
+.yn svg{width:44px;height:44px;flex:none;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.yn.sim{background:#1f7a43}.yn.nao{background:#b3261e}.yn.ns{background:#59616d}.yn.esp{background:#a86f00}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 16px;margin:0 0 12px}
+.head h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.05}
+.head p{margin:0;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--sz),1fr));gap:12px}
+.c{position:relative;border:0;background:var(--card);border-radius:20px;padding:12px 8px 12px;display:grid;justify-items:center;gap:8px;text-align:center;box-shadow:0 1px 0 var(--line),0 0 0 2px color-mix(in srgb,var(--k) 38%,transparent) inset;transition:transform .12s}
+.c::before{content:"";position:absolute;inset:auto 18% 0;height:5px;border-radius:5px 5px 0 0;background:var(--k)}
+.c:active{transform:scale(.96)}
+.md{width:78%;aspect-ratio:1;border-radius:50%;background:var(--k2);display:grid;place-items:center;overflow:hidden}
+.md svg{width:66%;fill:none;stroke:light-dark(#1c2230,#eef0f3);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.md img{width:100%;height:100%;object-fit:cover}
+.md.photo{border-radius:16px;aspect-ratio:1}
+.c b{font-size:clamp(14px,calc(var(--sz)/8.2),19px);line-height:1.1;letter-spacing:.02em}
+.c.flash{box-shadow:0 0 0 4px var(--k) inset}
+.sec{margin:22px 0 10px;font-size:18px;color:var(--mute)}
+.pain{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+.pain button{border:0;border-radius:14px;min-height:64px;font-weight:700;font-size:24px;color:#1c2230}
+.painl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:6px}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.k{border:0;border-radius:14px;min-height:72px;background:var(--card);box-shadow:0 0 0 2px var(--line) inset;font-weight:700;font-size:30px}
+.k.v{background:var(--pe2)}.k.n{font-size:24px;background:var(--gr2)}.k.f{font-size:15px;background:var(--gr2)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tb{border:0;border-radius:12px;min-height:44px;padding:8px 14px;background:var(--card);box-shadow:0 0 0 2px var(--line) inset;font-weight:700;font-size:15px}
+.tb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+.edit .c[data-photo]{box-shadow:0 0 0 3px var(--acc) inset}
+.hide{display:none}
+.add{display:grid;gap:8px;align-content:center;padding:14px;border-radius:20px;background:var(--card);box-shadow:0 0 0 2px var(--line) inset}
+.add input{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);padding:8px 10px;background:var(--bg);color:var(--ink);width:100%}
+.rm{position:absolute;top:6px;right:6px;background:#b3261e;color:#fff;border-radius:999px;font-size:13px;font-weight:700;padding:4px 10px}
+.empty{padding:18px;border-radius:16px;background:var(--card);color:var(--mute)}
+@media(max-width:760px){
+ body{--sz:104px}body.s3{--sz:140px}
+ .tw{grid-template-columns:1fr}
+ .acts{justify-content:stretch}.ab{flex:1}
+ main{grid-template-columns:1fr}
+ .rail{position:static;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .yn{min-height:72px;flex-direction:column;justify-content:center;gap:4px;font-size:16px;padding:8px 4px}
+ .yn svg{width:30px;height:30px}
+ .pain{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style>
+</head>
+<body class="s2">
+<header class="top">
+ <div class="tw">
+  <div class="msg" id="msg" aria-live="polite"><span class="ph">Toque nas figuras para montar a frase</span></div>
+  <div class="acts">
+   <button class="ab say" id="say" aria-label="Falar a frase"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Falar</button>
+   <button class="ab" id="back" aria-label="Apagar a última"><svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg>Apagar</button>
+   <button class="ab" id="clr" aria-label="Limpar tudo"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Limpar</button>
+  </div>
+ </div>
+ <p id="snd" hidden style="max-width:1280px;margin:0 auto;padding:0 16px 8px;color:#ffd27a;font-size:15px"></p>
+ <nav class="tabs" id="tabs" role="tablist"></nav>
+</header>
+<main>
+ <aside class="rail" id="rail"></aside>
+ <section id="view"></section>
+</main>
+<input type="file" accept="image/*" id="file" class="hide">
+<script>
+{
+const I={
+check:'<path d="M9 25l10 10 20-22"/>',
+x:'<path d="M12 12l24 24M36 12L12 36"/>',
+q:'<path d="M16 17a8 8 0 1 1 12 7c-3 2-4 3-4 6v2"/><path d="M24 39v.5"/>',
+hour:'<path d="M13 6h22M13 42h22"/><path d="M16 6c0 10 16 11 16 18s-16 8-16 18M32 6c0 10-16 11-16 18s16 8 16 18"/>',
+eu:'<circle cx="20" cy="12" r="6"/><path d="M6 44v-7a14 14 0 0 1 28 0v7"/><path d="M44 32H30M35 27l-5 5 5 5"/>',
+voce:'<circle cx="30" cy="12" r="6"/><path d="M16 44v-7a14 14 0 0 1 28 0v7"/><path d="M3 32h11M9 27l5 5-5 5"/>',
+fam:'<circle cx="15" cy="13" r="5"/><circle cx="33" cy="13" r="5"/><circle cx="24" cy="25" r="4"/><path d="M4 40v-6a11 11 0 0 1 14-10"/><path d="M44 40v-6a11 11 0 0 0-14-10"/><path d="M15 44v-4a9 9 0 0 1 18 0v4"/>',
+eq:'<circle cx="24" cy="11" r="6"/><path d="M10 44v-7a14 14 0 0 1 28 0v7"/><path d="M24 30v9M19.5 34.5h9"/>',
+quero:'<circle cx="30" cy="12" r="5"/><path d="M4 28h9c4 0 6 3 10 3h8a3 3 0 0 1 0 6H21"/><path d="M4 42h19l17-9a3 3 0 0 0-3-5l-8 4"/>',
+hand:'<path d="M16 27V15a3 3 0 0 1 6 0v9M22 22V10a3 3 0 0 1 6 0v12M28 22V12a3 3 0 0 1 6 0v12M34 24v-6a3 3 0 0 1 6 0v11c0 9-6 15-14 15h-1c-6 0-9-3-12-8l-6-9a3 3 0 0 1 5-4l4 4"/>',
+wave:'<path d="M14 27V15a3 3 0 0 1 6 0v9M20 22V10a3 3 0 0 1 6 0v12M26 22V12a3 3 0 0 1 6 0v12M32 24v-6a3 3 0 0 1 6 0v11c0 9-6 15-14 15h-1c-6 0-9-3-12-8l-6-9a3 3 0 0 1 5-4l4 4"/><path d="M41 5c3 2 5 5 5 9M8 5c-3 2-4 4-5 7"/>',
+pos:'<path d="M38 17A16 16 0 0 0 9 21"/><path d="M10 31a16 16 0 0 0 29 4"/><path d="M38 8v9h-9M10 40v-9h9"/>',
+cama:'<path d="M4 12v30M4 33h40v9"/><circle cx="12" cy="23" r="4"/><path d="M19 27h19a6 6 0 0 1 6 6"/><path d="M33 8h7l-7 7h7"/>',
+agua:'<path d="M13 7h22l-3.5 35h-15z"/><path d="M15 19h18"/><path d="M24 26c-2 3-3 4-3 6a3 3 0 0 0 6 0c0-2-1-3-3-6z"/>',
+comer:'<circle cx="24" cy="26" r="11"/><circle cx="24" cy="26" r="6"/><path d="M5 8v8a3 3 0 0 0 6 0V8M8 8v34"/><path d="M42 8c-3 3-4 9-4 15h4v19"/>',
+wc:'<rect x="9" y="5" width="12" height="16" rx="1.5"/><path d="M6 21h34c0 7-6 12-14 12h-3l2 9H13l2-9.5C10 31 6 27 6 21z"/>',
+rem:'<g transform="rotate(-35 18 22)"><rect x="4" y="16" width="28" height="12" rx="6"/><path d="M18 16v12"/></g><circle cx="35" cy="34" r="8"/><path d="M29.5 39.5l11-11"/>',
+dor:'<path d="M24 4l4 11 11-6-5 12 12 3-12 4 6 11-11-5-5 11-4-11-11 6 5-12-12-3 12-4-6-11 11 5z"/>',
+term:'<path d="M16 8a4 4 0 0 1 8 0v21a8 8 0 1 1-8 0z"/><path d="M20 20v16"/><path d="M33 8h10M38 3v10M30 22h12"/><circle cx="20" cy="35" r="2.5"/>',
+tel:'<rect x="14" y="4" width="20" height="40" rx="3.5"/><path d="M21 38h6M14 10h20M14 33h20"/>',
+tv:'<rect x="5" y="12" width="38" height="25" rx="3"/><path d="M17 43h14M17 5l7 7 7-7"/>',
+bem:'<circle cx="24" cy="24" r="19"/><path d="M17 19v1M31 19v1"/><path d="M15 28c4 6 14 6 18 0"/>',
+mal:'<circle cx="24" cy="24" r="19"/><path d="M17 19v1M31 19v1"/><path d="M15 35c4-6 14-6 18 0"/>',
+cans:'<circle cx="24" cy="24" r="19"/><path d="M13 21c2 2 5 2 7 0M28 21c2 2 5 2 7 0"/><path d="M18 32h12"/>',
+medo:'<circle cx="24" cy="24" r="19"/><path d="M13 14l6-2M35 14l-6-2"/><circle cx="17" cy="20" r="2"/><circle cx="31" cy="20" r="2"/><ellipse cx="24" cy="32" rx="4" ry="5"/>',
+cor:'<path d="M24 41S7 31 7 18a8.5 8.5 0 0 1 17-3 8.5 8.5 0 0 1 17 3c0 13-17 23-17 23z"/>',
+conv:'<path d="M4 6h24v15H14l-6 5v-5H4z"/><path d="M20 26h24v13h-4v6l-7-6H20z"/>',
+rep:'<path d="M5 6h38v27H22l-9 8v-8H5z"/><path d="M30 19a6 6 0 1 1-2-4.5"/><path d="M29 10v5h-5"/>',
+broom:'<path d="M40 4L23 27"/><path d="M17 22l12 8-5 12-18-5z"/><path d="M11 38l3-5M16 40l3-5M21 41l2-4"/>',
+falar:'<path d="M20 42v-6h4a3 3 0 0 0 3-3v-5l4-2-4-6c0-8-5-13-12-13S3 12 3 20c0 6 3 9 5 12v10"/><path d="M36 16c2 2 3 4 3 7s-1 5-3 7M41 11c3 3 5 7 5 12s-2 9-5 12"/>',
+andar:'<circle cx="27" cy="7" r="4"/><path d="M26 13l-4 14 7 7v10M22 27l-6 6-3 9M25 16l-8 5v7M26 16l6 7 6 1"/>',
+halt:'<path d="M5 18v12M11 13v22M37 13v22M43 18v12M11 24h26"/>',
+escr:'<rect x="5" y="6" width="24" height="34" rx="2"/><path d="M10 14h14M10 20h14M10 26h8"/><path d="M43 17L26 34l-5 2 2-5 17-17z"/><path d="M37 20l3 3"/>',
+med:'<path d="M10 6v12a8 8 0 0 0 16 0V6M7 6h6M23 6h6"/><path d="M18 26v6a9 9 0 0 0 18 0v-5"/><circle cx="36" cy="22" r="5"/>',
+dente:'<path d="M15 6c-5 0-8 4-8 9 0 6 3 9 4 15 1 7 2 12 5 12s3-6 4-10c1-3 2-4 4-4s3 1 4 4c1 4 1 10 4 10s4-5 5-12c1-6 4-9 4-15 0-5-3-9-8-9-4 0-6 2-9 2s-5-2-9-2z"/>',
+passeio:'<path d="M13 44V31"/><circle cx="13" cy="21" r="9"/><circle cx="37" cy="11" r="5"/><path d="M37 2v1M46 11h-1M43 5l-1 1M31 5l1 1"/><path d="M22 44c4-6 11-9 22-9"/>',
+praia:'<path d="M6 22c0-8 8-14 18-14s18 6 18 14z"/><path d="M24 22v15"/><path d="M3 42c3-3 6-3 9 0s6 3 9 0 6-3 9 0 6 3 9 0 5-3 7-1"/>',
+lua:'<path d="M28 7a16 16 0 1 0 12 26A13 13 0 0 1 28 7z"/><path d="M34 6h7l-7 7h7"/>',
+nota:'<path d="M18 36V10l22-5v26M18 17l22-5"/><circle cx="13" cy="36" r="5"/><circle cx="35" cy="31" r="5"/>',
+livro:'<path d="M24 12c-5-4-12-5-20-4v28c8-1 15 0 20 4 5-4 12-5 20-4V8c-8-1-15 0-20 4z"/><path d="M24 12v28"/>',
+orar:'<path d="M24 5c-2 1-3 4-4 9l-3 13-7 7 5 5 9-9V5z"/><path d="M24 5c2 1 3 4 4 9l3 13 7 7-5 5-9-9"/><path d="M10 34l-4 4 5 5 4-4M38 34l4 4-5 5-4-4"/>',
+fisio:'<circle cx="24" cy="8" r="4"/><path d="M24 13v16M24 29l-6 14M24 29l6 14M24 17l-11-7M24 17l11-7"/><path d="M13 10q11 14 22 0" stroke-dasharray="2 3"/><circle cx="11" cy="9" r="2.5"/><circle cx="37" cy="9" r="2.5"/>',
+viol:'<circle cx="24" cy="36" r="9"/><circle cx="24" cy="23" r="7"/><circle cx="24" cy="31" r="2.5"/><path d="M24 16V4M20 4h8M20 40h8"/><path d="M38 12v10M38 12l6-2v10"/><circle cx="36" cy="23" r="2"/>',
+pin:'<path d="M24 44S10 30 10 19a14 14 0 0 1 28 0c0 11-14 25-14 25z"/><circle cx="24" cy="19" r="5"/>',
+casa:'<path d="M5 22L24 6l19 16"/><path d="M10 18v24h28V18"/><path d="M20 42V30h8v12"/>'
+};
+const sv=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${I[k]}</svg>`;
+const note=m=>{const n=document.getElementById('snd');if(n){n.textContent=m;n.hidden=!m}};
+const key=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const CL=new Set(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "agua", "andar", "assistir", "b", "banheiro", "barriga", "beber-agua", "boca-ou-dentes", "braco-ou-mao", "c", "cabeca", "cansado", "cantar", "com-medo", "comer", "costas", "d", "descansar", "dor-0", "dor-1", "dor-10", "dor-2", "dor-3", "dor-4", "dor-5", "dor-6", "dor-7", "dor-8", "dor-9", "dor", "dormir", "e", "equipe", "escrever", "espere", "estou-bem", "estou-mal", "estudar", "eu", "f", "falar", "familia", "fazer-exercicios", "fisioterapia", "frio-ou-calor", "g", "garganta", "h", "i", "ir-a-praia", "ir-ao-dentista", "ir-ao-medico", "j", "k", "l", "lado-direito", "lado-esquerdo", "m", "minha-casa", "mudar-de-posicao", "musicoterapia", "n", "nao-sei", "nao", "o", "obrigado", "ola-ou-tchau", "olhos", "ombro", "orar", "p", "passear", "pe", "peito", "perna", "preciso-de-ajuda", "q", "quadril", "quero-conversar", "quero", "r", "remedio", "repita-por-favor", "s", "sim", "t", "telefone", "televisao", "u", "v", "varrer-a-casa", "voce", "w", "x", "y", "z"]);
+let au=null,qid=0;
+const clips=parts=>{const id=++qid;if(au){au.pause();au=null}
+ const ks=parts.flatMap(p=>p.w2?[...p.t.toLowerCase()].map(key):[key(p.s)]).filter(Boolean);
+ const next=i=>{if(id!==qid||i>=ks.length)return;const a=new Audio('audio/'+ks[i]+'.mp3');a.playbackRate=opt.rate;au=a;a.onended=()=>next(i+1);a.onerror=()=>next(i+1);a.play().catch(()=>{note('O som foi bloqueado. Toque de novo em Falar.')})};next(0)};
+const sayWeb=t=>{const s=window.speechSynthesis;if(!s)return false;try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=opt.rate;const vs=s.getVoices();const v=vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;s.speak(u);return true}catch(e){return false}};
+const say=parts=>{note('');const t=parts.map(p=>p.s).join(' ');
+ const ks=parts.flatMap(p=>p.w2?[...p.t.toLowerCase()].map(key):[key(p.s)]).filter(Boolean);
+ if(ks.every(k=>CL.has(k))){clips(parts);return}
+ if(au){qid++;au.pause()}
+ if(!sayWeb(t))note('Sem voz para nomes novos neste aparelho. Mostre a frase na tela.')};
+const spoken=t=>t.toLowerCase().replace(' / ',' ou ').replace('(a)','').replace('d’água',"d'água");
+const st=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const sto=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const opt=Object.assign({tap:true,size:'s2',rate:.95},st('caa-opt',{}));
+let photos=st('caa-fotos-v1',{});
+let people=st('caa-pessoas',[]);let places=st('caa-lugares',['MINHA CASA']);
+let tab=st('caa-tab','ess');
+let msg=[];let edit=false;let editing=null;
+const yn=[['check','SIM','sim'],['x','NÃO','nao'],['q','NÃO SEI','ns'],['hour','ESPERE','esp']];
+const ess=[['eu','EU','pe'],['voce','VOCÊ','pe'],['fam','FAMÍLIA','pe'],['eq','EQUIPE','pe'],
+['quero','QUERO','ac'],['hand','PRECISO DE AJUDA','ac'],['pos','MUDAR DE POSIÇÃO','ac'],['cama','DESCANSAR','ac'],
+['agua','ÁGUA','ne'],['comer','COMER','ne'],['wc','BANHEIRO','ne'],['rem','REMÉDIO','ne'],['dor','DOR','ne'],['term','FRIO / CALOR','ne'],['tel','TELEFONE','ne'],['tv','TELEVISÃO','ne'],
+['bem','ESTOU BEM','se'],['mal','ESTOU MAL','se'],['cans','CANSADO(A)','se'],['medo','COM MEDO','se'],
+['wave','OLÁ / TCHAU','so'],['cor','OBRIGADO(A)','so'],['conv','QUERO CONVERSAR','so'],['rep','REPITA, POR FAVOR','so']];
+const act=[['agua','BEBER ÁGUA','ac'],['comer','COMER','ac'],['lua','DORMIR','ac'],['falar','FALAR','ac'],['andar','ANDAR','ac'],['halt','FAZER EXERCÍCIOS','ac'],
+['escr','ESCREVER','ac'],['livro','ESTUDAR','ac'],['nota','CANTAR','ac'],['tv','ASSISTIR','ac'],['orar','ORAR','ac'],['broom','VARRER A CASA','ac'],
+['passeio','PASSEAR','ac'],['praia','IR À PRAIA','ac'],['med','IR AO MÉDICO','ac'],['dente','IR AO DENTISTA','ac']];
+const lug=[['fisio','FISIOTERAPIA','lu'],['viol','MUSICOTERAPIA','lu'],];
+const body=['CABEÇA','OLHOS','BOCA / DENTES','GARGANTA','PEITO','BARRIGA','COSTAS','OMBRO','BRAÇO / MÃO','QUADRIL','PERNA','PÉ','LADO DIREITO','LADO ESQUERDO'];
+const pc=['#bfe6cf','#cfeac0','#e2edb2','#f1eca6','#f9df92','#fbd07f','#f9bc74','#f5a56a','#ef8e63','#e8795e','#de6559'];
+const tabs=[['ess','Essencial'],['pes','Pessoas'],['ati','Atividades e lugares'],['dor','Dor e corpo'],['abc','Letras'],['cfg','Ajustes']];
+const items=[];
+const reg=(o)=>{items.push(o);return items.length-1};
+const cell=(k,t,c)=>{const i=reg({t,k,c});return `<button class="c" data-i="${i}" style="--k:var(--${c});--k2:var(--${c}2)"><span class="md">${sv(k)}</span><b>${esc(t)}</b></button>`};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const pcell=n=>{const i=reg({t:n,c:'pe',p:n});const ph=photos[n];return `<button class="c" data-i="${i}" data-photo="${esc(n)}" style="--k:var(--pe);--k2:var(--pe2)"><span class="md photo">${ph?`<img alt="" src="${esc(ph)}">`:sv('eu').replace('<path d="M44 32H30M35 27l-5 5 5 5"/>','')}</span><b>${esc(n)}</b>${edit?`<span class="rm" data-rm="p" data-n="${esc(n)}">Remover</span>`:''}</button>`};
+const V={
+ess:()=>`<div class="head"><h1>Essencial</h1><p>Toque para falar. Junte figuras: eu + quero + água.</p></div><div class="grid">${ess.map(a=>cell(...a)).join('')}</div>`,
+pes:()=>`<div class="head"><h1>Minhas pessoas</h1><div class="tools"><button class="tb" id="ed" aria-pressed="${edit}">${edit?'Pronto':'Editar'}</button></div></div>${edit?'<p class="note" style="margin:0 0 12px">Toque numa pessoa para escolher a foto. Tudo fica guardado só neste aparelho.</p>':''}${!people.length&&!edit?'<p class="empty">Nenhuma pessoa cadastrada. Toque em Editar para adicionar nomes e fotos.</p>':''}<div class="grid">${people.map(pcell).join('')}${edit?'<form class="add" data-f="p"><input name="n" maxlength="30" placeholder="Nome" aria-label="Nome da pessoa" required><button class="tb">Adicionar</button></form>':''}</div>`,
+ati:()=>`<div class="head"><h1>O que eu quero fazer</h1><div class="tools"><button class="tb" id="ed" aria-pressed="${edit}">${edit?'Pronto':'Editar lugares'}</button></div></div><div class="grid">${act.map(a=>cell(...a)).join('')}</div><h2 class="sec">Terapias e lugares</h2><div class="grid">${lug.map(a=>cell(...a)).join('')}${places.map(p=>{const i=reg({t:p,k:p=='MINHA CASA'?'casa':'pin',c:'lu'});return `<button class="c" data-i="${i}" style="--k:var(--lu);--k2:var(--lu2)"><span class="md">${sv(p=='MINHA CASA'?'casa':'pin')}</span><b>${esc(p)}</b>${edit?`<span class="rm" data-rm="l" data-n="${esc(p)}">Remover</span>`:''}</button>`}).join('')}${edit?'<form class="add" data-f="l"><input name="n" maxlength="30" placeholder="Bairro ou lugar" aria-label="Nome do lugar" required><button class="tb">Adicionar</button></form>':''}</div>`,
+dor:()=>`<div class="head"><h1>Dor e corpo</h1><p>Onde dói e quanto dói</p></div><h2 class="sec" style="margin-top:0">Quanta dor?</h2><div class="pain">${pc.map((c,n)=>`<button data-i="${reg({t:'DOR '+n,c:'ne',w:1})}" style="background:${c}">${n}</button>`).join('')}</div><div class="painl"><span>0 sem dor</span><span>5 moderada</span><span>10 pior dor possível</span></div><h2 class="sec">Onde é?</h2><div class="abc" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${body.map(b=>`<button class="k f" style="font-size:17px;background:var(--se2)" data-i="${reg({t:b,c:'se',w:1})}">${b}</button>`).join('')}</div>`,
+abc:()=>`<div class="head"><h1>Letras</h1><p>Soletre uma palavra; toque em espaço para começar outra.</p></div><div class="abc">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZÇ'].map(l=>`<button class="k ${'AEIOU'.includes(l)?'v':''}" data-l="${l}">${l}</button>`).join('')}</div><h2 class="sec">Números</h2><div class="abc">${[...'1234567890'].map(n=>`<button class="k n" data-l="${n}">${n}</button>`).join('')}<button class="k f" data-l=" ">ESPAÇO</button></div>`,
+cfg:()=>`<div class="head"><h1>Ajustes</h1></div><h2 class="sec" style="margin-top:0">Falar ao tocar em cada figura</h2><div class="tools"><button class="tb" data-o="tap" data-v="1" aria-pressed="${opt.tap}">Sim</button><button class="tb" data-o="tap" data-v="0" aria-pressed="${!opt.tap}">Não, só no botão Falar</button></div><h2 class="sec">Tamanho das figuras</h2><div class="tools">${[['s1','Pequeno'],['s2','Médio'],['s3','Grande']].map(([v,l])=>`<button class="tb" data-o="size" data-v="${v}" aria-pressed="${opt.size==v}">${l}</button>`).join('')}</div><h2 class="sec">Velocidade da voz</h2><div class="tools">${[[.75,'Devagar'],[.95,'Normal'],[1.15,'Rápida']].map(([v,l])=>`<button class="tb" data-o="rate" data-v="${v}" aria-pressed="${opt.rate==v}">${l}</button>`).join('')}</div><p class="note">As figuras fixas têm áudio gravado e funcionam sem internet. Nomes de pessoas e lugares cadastrados usam a voz do próprio aparelho. Palavras soletradas são faladas letra por letra. Confira se o celular não está no silencioso.</p><p class="note">Símbolos: desenhos originais deste material (não são PCS nem ARASAAC). Nomes e fotos ficam só neste aparelho; nada é enviado para a internet.</p>`};
+const $=id=>document.getElementById(id);
+const renderMsg=()=>{$('msg').innerHTML=msg.length?msg.map(m=>{const ic=m.p?(photos[m.p]?`<img alt="" src="${esc(photos[m.p])}">`:''):(m.k?sv(m.k):'');return `<span class="chip ${ic?'':'w'}" style="--k:var(--${m.c||'gr'})">${ic}${esc(m.t)}</span>`}).join(''):'<span class="ph">Toque nas figuras para montar a frase</span>'};
+const render=()=>{items.length=0;document.body.className=opt.size+(edit?' edit':'');
+ $('tabs').innerHTML=tabs.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k==tab}">${l}</button>`).join('');
+ $('rail').innerHTML=yn.map(([k,t,c])=>`<button class="yn ${c}" data-y="${t}">${sv(k)}${t}</button>`).join('');
+ $('view').innerHTML=(V[tab]||V.ess)();renderMsg()};
+const add=o=>{msg.push(o);renderMsg();if(opt.tap)say([{s:spoken(o.t)}])};
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){const n=r.dataset.n;if(r.dataset.rm=='p'){people=people.filter(x=>x!==n);delete photos[n];sto('caa-pessoas',people);sto('caa-fotos-v1',photos)}else{places=places.filter(x=>x!==n);sto('caa-lugares',places)}render();return}
+ const b=e.target.closest('button');if(!b||b.closest('form'))return;
+ if(b.dataset.t){tab=b.dataset.t;sto('caa-tab',tab);edit=false;render();return}
+ if(b.dataset.y){add({t:b.dataset.y,c:'gr'});return}
+ if(b.id=='ed'){edit=!edit;render();return}
+ if(b.dataset.o){const o=b.dataset.o,v=b.dataset.v;opt[o]=o=='tap'?v=='1':o=='rate'?+v:v;sto('caa-opt',opt);render();return}
+ if(b.dataset.l!==undefined){const l=b.dataset.l,last=msg[msg.length-1];
+  if(l==' '){if(last&&last.w2){say([{s:spoken(last.t),t:last.t,w2:true}]);last.w2=false;last.sp=true}return}
+  if(last&&last.w2)last.t+=l;else msg.push({t:l,w2:true});renderMsg();if(opt.tap)say([{s:l.toLowerCase()}]);return}
+ if(b.dataset.i!==undefined){const o=items[+b.dataset.i];
+  if(edit&&o.p){editing=o.p;$('file').click();return}
+  if(edit)return;
+  add({...o});b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),250)}
+});
+$('say').onclick=e=>{e.stopPropagation();if(msg.length)say(msg.map(m=>({s:spoken(m.t),t:m.t,w2:m.w2||m.sp})))};
+$('back').onclick=e=>{e.stopPropagation();const l=msg[msg.length-1];if(l&&l.w2&&l.t.length>1)l.t=l.t.slice(0,-1);else msg.pop();renderMsg()};
+$('clr').onclick=e=>{e.stopPropagation();msg=[];renderMsg()};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!editing)return;
+ try{const img=await createImageBitmap(f);const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=240;
+ c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,240,240);photos[editing]=c.toDataURL('image/jpeg',.82);sto('caa-fotos-v1',photos)}catch(err){}
+ render()};
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.n.value.trim().toUpperCase().slice(0,30);if(!v)return;
+ if(f.dataset.f=='p'){if(!people.includes(v)){people.push(v);sto('caa-pessoas',people)}}else if(!places.includes(v)){places.push(v);sto('caa-lugares',places)}render();const n=document.querySelector('.add input');if(n)n.focus()});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
