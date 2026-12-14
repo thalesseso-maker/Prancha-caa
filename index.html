@@ -99,6 +99,37 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-tem
 .tools.end{justify-content:flex-end}.tb.ok{background:var(--acc);color:#1c2230;box-shadow:none}.tb.del{color:#b3261e}
 .head div p{margin-top:4px}
 </style>
+<style>
+.seg{margin-bottom:6px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.pc{position:relative;border:0;background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:0 0 0 2px var(--line) inset;min-height:64px}
+.pc b{font-size:18px;line-height:1.15}.pc .md{flex:none}.pc .md svg{width:70%}
+.mini{flex:none}.mini circle{fill:var(--ac)}
+.czbox{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 0 0 2px var(--line) inset;display:grid;gap:14px}
+.mel{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:end;padding:6px 0}
+.wd{display:inline-grid;grid-template-rows:auto auto;gap:6px 4px}
+.sy{border:0;border-radius:12px;padding:6px 10px;font-weight:700;font-size:20px;letter-spacing:.03em;font-family:inherit}
+.sy.hi{grid-row:1;background:var(--pe2);box-shadow:0 -4px 0 var(--pe) inset}.sy.lo{grid-row:2;background:var(--se2);box-shadow:0 4px 0 var(--se) inset}
+.mel.big .sy{font-size:clamp(26px,6vw,46px);padding:8px 14px;transition:transform .1s}
+.sy.on{background:var(--acc)!important;color:#1c2230;transform:scale(1.12)}
+.steps .tb{flex:1 1 auto}
+.ins{margin:0;font-size:20px;font-weight:700;text-align:center;min-height:2.6em}
+.playrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+.go{border:0;border-radius:18px;min-height:72px;padding:10px 26px;background:var(--acc);color:#1c2230;font-weight:700;font-size:24px;box-shadow:0 4px 0 #0002}
+.pad{width:min(40vw,170px);aspect-ratio:1;border-radius:50%;border:0;background:var(--ac);color:#fff;font-weight:700;font-size:20px;line-height:1.1;box-shadow:0 6px 0 #0003;transition:transform .08s,background .08s}
+.pad.on{background:var(--acc);color:#1c2230;transform:scale(1.07)}
+.lbl{align-self:center;font-weight:700;color:var(--mute)}
+.tb.rec[aria-pressed=true]{background:#b3261e;color:#fff}
+.blank{font-size:clamp(28px,6vw,48px);font-weight:700;text-align:center;padding:18px;border-radius:16px;background:var(--bg);letter-spacing:.04em}.blank.ok{background:var(--ac2);color:var(--ink)}
+.abox{display:grid;gap:6px;padding:10px;border-radius:14px;background:var(--bg)}
+#dlg2{position:fixed;inset:0;background:#0009;z-index:20;display:grid;place-items:center;padding:16px}#dlg2[hidden]{display:none}
+#dlg2 .box{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto;display:grid;gap:12px;box-shadow:0 10px 40px #0006}
+#dlg2 h2{margin:0;font-size:22px}#dlg2 label{display:grid;gap:6px;font-weight:700}
+#dlg2 input{font:inherit;font-size:18px;min-height:48px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:var(--bg);color:var(--ink);text-transform:uppercase}
+#dlg2 .mel .sy{cursor:pointer}
+@media(max-width:760px){.pad{width:130px}.go{font-size:20px;min-height:64px}.ins{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.sy,.pad{transition:none}}
+</style>
 </head>
 <body class="s2">
 <header class="top">
@@ -118,6 +149,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-tem
  <section id="view"></section>
 </main>
 <div id="dlg" hidden></div>
+<div id="dlg2" hidden></div>
+<input type="file" accept="audio/*" id="afile" class="hide">
 <input type="file" accept="image/*" id="file" class="hide">
 <input type="file" accept="application/json,.json" id="bk" class="hide">
 <script>
@@ -211,7 +244,7 @@ let IMG=st('caa-img-v2',{});
 const save=()=>sto('caa-dados-v2',D);
 const saveImg=()=>sto('caa-img-v2',IMG);
 const opt=Object.assign({tap:true,size:'s2',rate:.95,voice:'auto'},st('caa-opt',{}));
-let tab=st('caa-tab','ess');if(!['ess','pes','ati','com','lug','dor','abc','cfg'].includes(tab))tab='ess';
+let tab=st('caa-tab','ess');if(!['ess','pes','ati','com','lug','dor','abc','can','cfg'].includes(tab))tab='ess';
 let msg=[],edit=false,items=[];
 /* ---------- voz ---------- */
 const CL=new Set(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "agua", "andar", "arroz-e-feijao", "assistir", "b", "banheiro", "barriga", "beber-agua", "boca-ou-dentes", "braco-ou-mao", "c", "cabeca", "cafe", "cansado", "cantar", "com-medo", "comer", "costas", "d", "descansar", "dor-0", "dor-1", "dor-10", "dor-2", "dor-3", "dor-4", "dor-5", "dor-6", "dor-7", "dor-8", "dor-9", "dor", "dormir", "e", "equipe", "escrever", "espere", "estou-bem", "estou-mal", "estudar", "eu", "f", "falar", "familia", "fazer-exercicios", "fisioterapia", "frio-ou-calor", "fruta", "g", "garganta", "h", "i", "ir-a-praia", "ir-ao-dentista", "ir-ao-medico", "j", "k", "l", "lado-direito", "lado-esquerdo", "leite", "m", "minha-casa", "mudar-de-posicao", "musicoterapia", "n", "nao-sei", "nao", "o", "obrigado", "ola-ou-tchau", "olhos", "ombro", "orar", "p", "pao", "passear", "pe", "peito", "perna", "preciso-de-ajuda", "q", "quadril", "quero-conversar", "quero", "r", "remedio", "repita-por-favor", "s", "sim", "sopa", "suco", "t", "telefone", "televisao", "u", "v", "varrer-a-casa", "voce", "w", "x", "y", "z"]);
@@ -246,10 +279,10 @@ ${vs.length?'':'<p class="note">Nenhuma voz em português encontrada neste apare
 <h2 class="sec">Falar ao tocar em cada figura</h2><div class="tools"><button class="tb" data-o="tap" data-v="1" aria-pressed="${opt.tap}">Sim</button><button class="tb" data-o="tap" data-v="0" aria-pressed="${!opt.tap}">Não, só no botão Falar</button></div>
 <h2 class="sec">Tamanho das figuras</h2><div class="tools">${[['s1','Pequeno'],['s2','Médio'],['s3','Grande']].map(([v,l])=>`<button class="tb" data-o="size" data-v="${v}" aria-pressed="${opt.size==v}">${l}</button>`).join('')}</div>
 <h2 class="sec">Velocidade da voz</h2><div class="tools">${[[.75,'Devagar'],[.95,'Normal'],[1.15,'Rápida']].map(([v,l])=>`<button class="tb" data-o="rate" data-v="${v}" aria-pressed="${opt.rate==v}">${l}</button>`).join('')}</div>
-<h2 class="sec">Cópia de segurança</h2><p class="note" style="margin:0 0 8px">Salve um arquivo com seus itens e fotos para passar para outro aparelho.</p><div class="tools"><button class="tb" id="exp">Salvar cópia</button><button class="tb" id="imp">Carregar cópia</button><button class="tb" id="rst">${rstArm?'Toque de novo para confirmar':'Voltar ao padrão'}</button></div>
+<h2 class="sec">Cópia de segurança</h2><p class="note" style="margin:0 0 8px">Salve um arquivo com seus itens, fotos, frases e músicas para passar para outro aparelho.</p><div class="tools"><button class="tb" id="exp">Salvar cópia</button><button class="tb" id="imp">Carregar cópia</button><button class="tb" id="rst">${rstArm?'Toque de novo para confirmar':'Voltar ao padrão'}</button></div>
 <p class="note">Nomes e fotos ficam só neste aparelho; nada é enviado para a internet. Símbolos: desenhos originais (não são PCS nem ARASAAC).</p>`}};
 let rstArm=false;
-const tabs=[...SEC.map(([k,l])=>[k,l]),['dor','Dor e corpo'],['abc','Letras'],['cfg','Ajustes']];
+const tabs=[...SEC.map(([k,l])=>[k,l]),['dor','Dor e corpo'],['abc','Letras'],['can','Cantar e falar'],['cfg','Ajustes']];
 const renderMsg=()=>{$('msg').innerHTML=msg.length?msg.map(m=>{const ic=m.id&&IMG[m.id]?`<img alt="" src="${esc(IMG[m.id])}">`:(m.k?sv(m.k):'');return `<span class="chip ${ic?'':'w'}" style="--k:var(--${m.c||'gr'})">${ic}${esc(m.t)}</span>`}).join(''):'<span class="ph">Toque nas figuras para montar a frase</span>'};
 const render=()=>{items=[];document.body.className=opt.size+(edit?' edit':'');
  $('tabs').innerHTML=tabs.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k==tab}">${l}</button>`).join('');
@@ -296,7 +329,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.add){openEd(b.dataset.add);return}
  if(b.dataset.voice){opt.voice=b.dataset.voice;sto('caa-opt',opt);render();if(opt.voice==='rec')clips(['eu','quero','agua']);else device('Olá, eu quero água.',opt.voice);return}
  if(b.dataset.o){const o=b.dataset.o,v=b.dataset.v;opt[o]=o=='tap'?v=='1':o=='rate'?+v:v;sto('caa-opt',opt);render();return}
- if(b.id==='exp'){const blob=new Blob([JSON.stringify({v:2,D,IMG})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prancha-caa-copia.json';document.body.appendChild(a);a.click();a.remove();return}
+ if(b.id==='exp'){(async()=>{const blob=new Blob([JSON.stringify({v:2,D,IMG,...await expCanto()})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prancha-caa-copia.json';document.body.appendChild(a);a.click();a.remove()})();return}
  if(b.id==='imp'){$('bk').click();return}
  if(b.id==='rst'){if(!rstArm){rstArm=true;render();return}D={};for(const[s]of SEC)D[s]=defaults(s);IMG={};save();saveImg();rstArm=false;render();return}
  if(b.dataset.bk){$('back').click();return}
@@ -307,13 +340,154 @@ document.addEventListener('click',e=>{
   if(edit&&o.s){openEd(o.s,o.id);return}
   add({...o});b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),250)}
 });
-$('bk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j&&j.D){D=j.D;for(const[s]of SEC)if(!D[s])D[s]=defaults(s);IMG=j.IMG||{};save();saveImg();render();note('Cópia carregada.')}}catch(err){note('Esse arquivo não é uma cópia da prancha.')}};
+$('bk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j&&j.D){D=j.D;for(const[s]of SEC)if(!D[s])D[s]=defaults(s);IMG=j.IMG||{};save();saveImg();await impCanto(j);render();note('Cópia carregada.')}}catch(err){note('Esse arquivo não é uma cópia da prancha.')}};
 $('say').onclick=e=>{e.stopPropagation();if(msg.length)say(msg.map(m=>({s:spoken(m.t.trim()),t:m.t.trim(),w2:m.w2})).filter(p=>p.s))};
 $('back').onclick=e=>{e.stopPropagation();const l=msg[msg.length-1];if(l&&l.w2&&l.t.length>1)l.t=l.t.slice(0,-1);else msg.pop();renderMsg()};
 $('clr').onclick=e=>{e.stopPropagation();msg=[];renderMsg()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)closeEd()});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(tab==='cfg'&&!ed)render()}}catch(e){}
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));let r=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!r&&!ed){r=true;location.reload()}})}
+/* ---------- cantar e falar ---------- */
+/* Frases cantadas em duas notas (inspirado na Terapia de Entonação Melódica). Áudios: eSpeak NG + MBROLA br3, notas lá2/dó3. */
+const CANTO=[{"id":"ola","n":1,"s":[["O",0,120,0],["LÁ",1,680,0]],"d":1540},{"id":"agua","n":1,"s":[["Á",1,120,0],["GUA",0,680,0]],"d":1540},{"id":"bom-dia","n":1,"s":[["BOM",0,120,0],["DI",1,720,1],["A",0,1280,1]],"d":2140},{"id":"estou-bem","n":1,"s":[["ES",0,120,0],["TOU",1,680,0],["BEM",1,1280,1]],"d":2140},{"id":"tenho-dor","n":1,"s":[["TE",1,120,0],["NHO",0,680,0],["DOR",1,1280,1]],"d":2140},{"id":"quero-agua","n":2,"s":[["QUE",1,120,0],["RO",0,680,0],["Á",1,1280,1],["GUA",0,1840,1]],"d":2700},{"id":"quero-cafe","n":2,"s":[["QUE",1,120,0],["RO",0,680,0],["CA",0,1280,1],["FÉ",1,1840,1]],"d":2700},{"id":"quero-dormir","n":2,"s":[["QUE",1,120,0],["RO",0,680,0],["DOR",0,1280,1],["MIR",1,1840,1]],"d":2700},{"id":"eu-te-amo","n":2,"s":[["EU",0,120,0],["TE",0,720,1],["A",1,1320,2],["MO",0,1880,2]],"d":2740},{"id":"vamos-passear","n":2,"s":[["VA",1,120,0],["MOS",0,680,0],["PAS",0,1280,1],["SE",0,1840,1],["AR",1,2400,1]],"d":3260},{"id":"ate-amanha","n":2,"s":[["A",0,120,0],["TÉ",1,680,0],["A",0,1280,1],["MA",0,1840,1],["NHÃ",1,2400,1]],"d":3260},{"id":"quero-conversar","n":2,"s":[["QUE",1,120,0],["RO",0,680,0],["CON",0,1280,1],["VER",0,1840,1],["SAR",1,2400,1]],"d":3260},{"id":"preciso-ajuda","n":3,"s":[["PRE",0,120,0],["CI",1,680,0],["SO",0,1240,0],["DE",0,1840,1],["A",0,2440,2],["JU",1,3000,2],["DA",0,3560,2]],"d":4420},{"id":"quero-banheiro","n":3,"s":[["QUE",1,120,0],["RO",0,680,0],["IR",1,1280,1],["AO",0,1880,2],["BA",0,2480,3],["NHEI",1,3040,3],["RO",0,3600,3]],"d":4460},{"id":"mudar-posicao","n":3,"s":[["QUE",1,120,0],["RO",0,680,0],["MU",0,1280,1],["DAR",1,1840,1],["DE",0,2440,2],["PO",0,3040,3],["SI",0,3600,3],["ÇÃO",1,4160,3]],"d":5020},{"id":"falar-familia","n":3,"s":[["QUE",1,120,0],["RO",0,680,0],["FA",0,1280,1],["LAR",1,1840,1],["COM",0,2440,2],["A",0,3040,3],["FA",0,3640,4],["MÍ",1,4200,4],["LIA",0,4760,4]],"d":5620}];
+const LV=['','Nível 1 · frases curtas','Nível 2 · frases médias','Nível 3 · frases longas'];
+const STEPS=[['Ouvir','Ouça a melodia e bata na bola a cada sílaba (de preferência com a mão esquerda).'],['Cantar junto','Cante junto com a voz, batendo em cada sílaba.'],['Completar','A voz começa e para no meio. Complete a frase cantando, no ritmo das batidas.'],['Sem apoio','Agora só as batidas. Cante a frase inteira sem a voz de apoio.'],['Falar','Ouça a frase falada. Depois fale você, sem cantar.']];
+let MP=st('caa-canto-v1',[]);const saveMP=()=>sto('caa-canto-v1',MP);
+const czOpt=Object.assign({tempo:1},st('caa-canto-opt',{}));
+let cz={v:'fr',id:null,step:1,show:false,ended:false};
+const parseX=x=>{const s=[];let t=120;x.trim().split(/\s+/).forEach((w,wi)=>{w.split('-').filter(Boolean).forEach(p=>{s.push([p.replace(/\*/g,'').toUpperCase(),p.startsWith('*')?1:0,t,wi]);t+=600});t+=40});return{s,d:t+300}};
+const phr=id=>{const b=CANTO.find(p=>p.id===id);if(b)return{...b,b:1};const m=MP.find(p=>p.id===id);return m?{id,...parseX(m.x),b:0}:null};
+const phText=p=>{const w=[];p.s.forEach(x=>w[x[3]]=(w[x[3]]||'')+x[0]);return w.filter(Boolean).join(' ')};
+const UNS=new Set('A O AS OS E DE DO DA DOS DAS EM NO NA NOS NAS COM TE ME SE LHE UM UMA QUE POR AO EU MEU MINHA'.split(' '));
+const autoX=t=>t.trim().toUpperCase().split(/\s+/).filter(Boolean).map(w=>{const sy=w.replace(/\*/g,'').split('-').filter(Boolean);let h;const ac=sy.findIndex(s=>/[ÁÉÍÓÚÂÊÔÃÕ]/.test(s));
+ if(ac>=0)h=ac;else if(sy.length===1)h=UNS.has(sy[0].replace(/[^A-ZÇ]/g,''))?-1:0;else h=/([RLZXIU]|IM|UM|INS|UNS)[,.!?]?$/.test(w)?sy.length-1:sy.length-2;
+ return sy.map((s,i)=>(i===h?'*':'')+s).join('-')}).join(' ');
+const mel=(p,big,tg)=>{const ws=[];p.s.forEach((x,i)=>(ws[x[3]]??=[]).push([x,i]));return `<div class="mel${big?' big':''}">${ws.filter(Boolean).map(w=>`<span class="wd">${w.map(([x,i],k)=>`<${tg?'button type="button" data-tg="'+i+'"':'span'} class="sy ${x[1]?'hi':'lo'}" data-sy="${i}" style="grid-column:${k+1}">${esc(x[0])}</${tg?'button':'span'}>`).join('')}</span>`).join('')}</div>`};
+const mini=p=>{const w=p.s.length*14+6;return `<svg class="mini" viewBox="0 0 ${w} 26" width="${w}" height="26" aria-hidden="true">${p.s.map((x,i)=>`<circle cx="${10+i*14}" cy="${x[1]?7:19}" r="5"/>`).join('')}</svg>`};
+/* som */
+let AC=null;const actx=()=>{try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+const tone=(f,ms,g=.16,type='triangle')=>{const c=actx();if(!c)return;const t=c.currentTime,d=ms/1000,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.03);v.gain.setValueAtTime(g,t+Math.max(.04,d-.08));v.gain.linearRampToValueAtTime(0,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.02)};
+const tick=()=>{tone(1320,60,.14,'sine');tone(660,90,.08,'sine')};
+let TM=[],cAu=null,run=0;
+const hl=i=>{document.querySelectorAll('.mel.big .sy').forEach((e,j)=>e.classList.toggle('on',j===i));const p=document.querySelector('.pad');if(p&&i>=0){p.classList.add('on');setTimeout(()=>p.classList.remove('on'),240)}};
+const czStop=()=>{run++;TM.forEach(clearTimeout);TM=[];if(cAu){cAu.pause();cAu=null}try{speechSynthesis.cancel()}catch(e){}hl(-1)};
+const insT=m=>{const e=document.querySelector('.ins');if(e)e.textContent=m};
+const czPlay=()=>{czStop();const p=phr(cz.id);if(!p)return;const r=run,k=czOpt.tempo,s=cz.step;actx();
+ if(s===5){const after=()=>{if(r===run)insT('Agora fale você, sem cantar.')};
+  if(p.b){const a=new Audio('audio/canto/fala-'+p.id+'.mp3');a.playbackRate=k;cAu=a;a.onended=after;a.play().catch(()=>note('O som foi bloqueado. Toque de novo em Começar.'))}
+  else if(device(phText(p).toLowerCase()))TM.push(setTimeout(after,1500+p.s.length*300));else{note('Sem voz do aparelho para esta frase. Fale você o modelo.');after()}return}
+ const n=p.s.length,cut=s===3?Math.max(1,Math.floor(n/2)):s===4?0:n;
+ const go=()=>{p.s.forEach((x,i)=>TM.push(setTimeout(()=>{if(r!==run)return;hl(i);if(i>=cut)tick();else if(!p.b)tone(x[1]?262:220,520/k)},x[2]/k)));
+  if(p.b&&cut<n)TM.push(setTimeout(()=>{if(r===run&&cAu)cAu.pause()},(p.s[cut][2]-20)/k));
+  TM.push(setTimeout(()=>{if(r===run){hl(-1);insT(s===1?'Toque em Começar para ouvir de novo, ou passe para o próximo passo.':'Muito bem. Repita quantas vezes quiser.')}},p.d/k))};
+ if(p.b&&cut>0){const a=new Audio('audio/canto/canto-'+p.id+'.mp3');a.playbackRate=k;try{a.preservesPitch=true}catch(e){}cAu=a;let ok=false;a.onplaying=()=>{if(!ok){ok=true;go()}};a.play().catch(()=>note('O som foi bloqueado. Toque de novo em Começar.'))}
+ else go()};
+/* gravação (fica só na memória do aparelho) */
+let REC=null,recT=0,recCb=null,myURL=null;
+const recStart=async cb=>{if(!navigator.mediaDevices||!window.MediaRecorder){note('Este navegador não permite gravar. Use o Chrome (Android) ou o Safari (iPhone).');return}
+ try{czStop();const s=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[],m=new MediaRecorder(s);m.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+  m.onstop=()=>{s.getTracks().forEach(t=>t.stop());clearTimeout(recT);REC=null;cb(new Blob(ch,{type:m.mimeType||'audio/webm'}))};m.start();REC=m;recT=setTimeout(()=>REC&&REC.stop(),60000)}
+ catch(e){note('Não consegui usar o microfone. Libere o microfone para este site nas configurações do navegador.')}};
+const recStop=()=>{if(REC)REC.stop()};
+const playBlob=b=>{czStop();if(!b)return;const a=new Audio(URL.createObjectURL(b));cAu=a;a.play().catch(()=>{})};
+/* músicas: IndexedDB, só neste aparelho */
+const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('caa-musicas',1);q.onupgradeneeded=()=>q.result.createObjectStore('m',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const mTx=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('m',mode),o=t.objectStore('m'),q=fn(o);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+let SONGS=[];
+const loadSongs=async()=>{try{SONGS=(await mTx('readonly',o=>o.getAll()))||[]}catch(e){SONGS=[]}SONGS.sort((a,b)=>a.o-b.o)};
+const backBtn='<button class="tb" data-c="back">◀ Voltar</button>';
+const recRow=(model)=>`<div class="tools recb"><button class="tb rec" data-c="rec" aria-pressed="${!!REC}">${REC?'■ Parar gravação':'● Gravar minha voz'}</button>${myURL?'<button class="tb" data-c="mine">▶ Ouvir minha voz</button>':''}${model?'<button class="tb" data-c="model">▶ Ouvir o modelo</button>':''}</div>`;
+V.can=()=>{const seg=`<div class="tools seg"><button class="tb" data-c="v" data-v="fr" aria-pressed="${cz.v==='fr'}">Frases cantadas</button><button class="tb" data-c="v" data-v="mus" aria-pressed="${cz.v==='mus'}">Complete a música</button></div>`;
+ if(cz.v==='frase'){const p=phr(cz.id);if(!p){cz.v='fr';return V.can()}
+  return `<div class="head"><div><h1>Frase cantada</h1><p>Passo ${cz.step} de 5 · ${STEPS[cz.step-1][0]}</p></div><div class="tools">${p.b?'':'<button class="tb" data-c="edph">Editar frase</button>'}${backBtn}</div></div>
+  <div class="czbox">${mel(p,1)}
+  <div class="tools steps">${STEPS.map(([l],i)=>`<button class="tb" data-c="step" data-v="${i+1}" aria-pressed="${cz.step===i+1}">${i+1}. ${l}</button>`).join('')}</div>
+  <p class="ins">${STEPS[cz.step-1][1]}</p>
+  <div class="playrow"><button class="go" data-c="play">▶ Começar</button><button class="pad" data-c="pad" aria-label="Bater no ritmo">BATA<br>AQUI</button><button class="tb" data-c="stop">■ Parar</button></div>
+  <div class="tools"><span class="lbl">Velocidade:</span>${[[.8,'Lenta'],[1,'Normal']].map(([v,l])=>`<button class="tb" data-c="tempo" data-v="${v}" aria-pressed="${czOpt.tempo==v}">${l}</button>`).join('')}</div>
+  <h2 class="sec">Gravar e ouvir</h2>${recRow(1)}</div>
+  <p class="note">As notas altas ficam em cima e as baixas embaixo. A gravação da voz fica só neste aparelho e some ao sair da frase. Apoio ao trabalho da fonoaudiologia e da musicoterapia; não substitui a terapia.</p>`}
+ if(cz.v==='song'){const m=SONGS.find(x=>x.id===cz.id);if(!m){cz.v='mus';return V.can()}
+  return `<div class="head"><div><h1>${esc(m.nome)}</h1><p>Ouça o começo e complete a música.</p></div><div class="tools"><button class="tb" data-c="edsong">Editar</button>${backBtn}</div></div>
+  <div class="czbox"><div class="playrow"><button class="go" data-c="sini">▶ Tocar o começo</button></div>
+  <div class="blank ${cz.show?'ok':''}">${cz.show?esc(m.resp||''):(cz.ended?'E agora? Complete…':'Complete: _ _ _')}</div>
+  <div class="tools">${cz.show?`${m.fim?'<button class="tb" data-c="sfim">▶ Ouvir o final</button>':''}<button class="tb" data-c="hide">Esconder resposta</button>`:'<button class="tb ok" data-c="showr">Mostrar resposta</button>'}</div>
+  <h2 class="sec">Gravar e ouvir</h2>${recRow(0)}</div>`}
+ if(cz.v==='mus')return `<div class="head"><div><h1>Cantar e falar</h1><p>Músicas que a pessoa conhece, gravadas por quem convive com ela.</p></div></div>${seg}
+  <div class="plist">${SONGS.map(m=>`<button class="pc" data-c="song" data-v="${m.id}"><span class="md" style="--k2:var(--lu2);width:48px">${sv('nota')}</span><b>${esc(m.nome)}</b></button>`).join('')}<button class="pc addc" data-c="newsong"><b>+ NOVA MÚSICA</b></button></div>
+  <p class="note">Grave a família, a musicoterapeuta ou você mesmo cantando um trecho curto, parando antes da palavra que a pessoa vai completar. As gravações ficam só neste aparelho e não vão para a internet. Por direitos autorais, o app não traz músicas gravadas.</p>`;
+ const card=p=>`<button class="pc" data-c="open" data-v="${p.id}">${mini(p)}<b>${esc(phText(p))}</b></button>`;
+ return `<div class="head"><div><h1>Cantar e falar</h1><p>Frases cantadas em duas notas, com batida, para ajudar a sair a fala.</p></div></div>${seg}
+ ${[1,2,3].map(l=>`<h2 class="sec">${LV[l]}</h2><div class="plist">${CANTO.filter(p=>p.n===l).map(card).join('')}</div>`).join('')}
+ <h2 class="sec">Minhas frases</h2><div class="plist">${MP.map(m=>card(phr(m.id))).join('')}<button class="pc addc" data-c="newph"><b>+ NOVA FRASE</b></button></div>
+ <p class="note">Baseado na Terapia de Entonação Melódica: as sílabas fortes são cantadas na nota alta. As frases novas tocam em tom de apoio, sem voz.</p>`};
+/* diálogos */
+let cd=null;
+const dl2=$('dlg2');
+const drawCd=()=>{const c=cd;if(c.t==='ph'){const p=parseX(c.x);
+  dl2.innerHTML=`<form class="box" id="cdf"><h2>${c.id?'Editar frase':'Nova frase'}</h2>
+  <label>Frase, com as sílabas separadas por hífen<input id="cx" maxlength="60" value="${esc(c.x.replace(/\*/g,''))}" placeholder="QUE-RO CA-FÉ" autocomplete="off"></label>
+  ${p.s.length?`<p class="note" style="margin:0">Toque numa sílaba para trocar entre nota alta e baixa.</p>${mel(p,0,1)}`:''}
+  <div class="tools"><button type="button" class="tb" data-c="cdhear">▶ Ouvir</button>${c.id?`<button type="button" class="tb del" data-c="cddel">${c.del?'Toque de novo para excluir':'Excluir'}</button>`:''}</div>
+  <div class="tools end"><button type="button" class="tb" data-c="cdx">Cancelar</button><button type="button" class="tb ok" data-c="cdok">Salvar</button></div></form>`}
+ else{const part=(k,l)=>`<div class="abox"><b>${l}</b><div class="tools"><button type="button" class="tb rec" data-c="cdrec" data-v="${k}" aria-pressed="${c.rec===k}">${c.rec===k?'■ Parar':'● Gravar'}</button>${c[k]?`<button type="button" class="tb" data-c="cdplay" data-v="${k}">▶ Ouvir</button>`:''}<button type="button" class="tb" data-c="cdfile" data-v="${k}">Escolher áudio</button>${c[k]&&k==='fim'?'<button type="button" class="tb" data-c="cdnofim">Tirar</button>':''}</div><span class="note" style="margin:0">${c[k]?'Áudio pronto.':'Sem áudio.'}</span></div>`;
+  dl2.innerHTML=`<form class="box" id="cdf"><h2>${c.id?'Editar música':'Nova música'}</h2>
+  <label>Nome da música<input id="cn" maxlength="50" value="${esc(c.nome)}"></label>
+  <label>O que a pessoa vai completar<input id="cr" maxlength="50" value="${esc(c.resp)}" placeholder="ex.: CORAÇÃO"></label>
+  ${part('ini','Começo do trecho (para antes da palavra)')}${part('fim','Final do trecho (opcional)')}
+  ${c.id?`<div class="tools"><button type="button" class="tb del" data-c="cddel">${c.del?'Toque de novo para excluir':'Excluir'}</button></div>`:''}
+  <div class="tools end"><button type="button" class="tb" data-c="cdx">Cancelar</button><button type="button" class="tb ok" data-c="cdok">Salvar</button></div></form>`}
+ dl2.hidden=false};
+const closeCd=()=>{if(REC)REC.stop();cd=null;dl2.hidden=true;dl2.innerHTML=''};
+const keepCd=()=>{if(!cd)return;if(cd.t==='ph'){}else{cd.nome=$('cn').value;cd.resp=$('cr').value}};
+dl2.addEventListener('input',e=>{if(e.target.id==='cx'&&cd){const v=e.target.value,pos=e.target.selectionStart;cd.x=autoX(v);const keep=v;drawCd();const i=$('cx');i.value=keep;i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}});
+$('afile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!cd||!cd.pick)return;keepCd();cd[cd.pick]=f;cd.pick=null;drawCd()};
+const czGo=(v,id)=>{czStop();if(REC)REC.stop();if(myURL){URL.revokeObjectURL(myURL);myURL=null}cz={...cz,v,id:id??null,show:false,ended:false};if(v==='frase'&&id!==cz.id)cz.step=1;render();scrollTo(0,0)};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t&&b.dataset.t!=='can'){czStop();if(REC)REC.stop()}
+ if(b.dataset.tg!==undefined&&cd){const i=+b.dataset.tg;let n=0;cd.x=cd.x.trim().split(/\s+/).map(w=>w.split('-').filter(Boolean).map(s=>{const r=n++===i?(s.startsWith('*')?s.slice(1):'*'+s):s;return r}).join('-')).join(' ');drawCd();return}
+ const c=b.dataset.c;if(!c)return;const v=b.dataset.v;
+ if(cd&&b.closest('#dlg2')){
+  if(c==='cdx'){closeCd();return}
+  if(c==='cddel'){if(!cd.del){cd.del=true;keepCd();drawCd();return}if(cd.t==='ph'){MP=MP.filter(m=>m.id!==cd.id);saveMP();closeCd();czGo('fr')}else{try{await mTx('readwrite',o=>o.delete(cd.id))}catch(_){}await loadSongs();closeCd();czGo('mus')}return}
+  if(c==='cdhear'){const p=parseX(cd.x);czStop();const r=run;p.s.forEach(x=>TM.push(setTimeout(()=>{if(r===run)tone(x[1]?262:220,520)},x[2])));return}
+  if(c==='cdrec'){keepCd();if(REC){REC.stop();return}const k=v;cd.rec=k;drawCd();await recStart(bl=>{if(!cd)return;cd[k]=bl;cd.rec=null;drawCd()});if(!REC&&cd){cd.rec=null;drawCd()}return}
+  if(c==='cdplay'){keepCd();playBlob(cd[v]);return}
+  if(c==='cdfile'){keepCd();cd.pick=v;$('afile').click();return}
+  if(c==='cdnofim'){keepCd();cd.fim=null;drawCd();return}
+  if(c==='cdok'){if(cd.t==='ph'){const x=cd.x.trim();if(!parseX(x).s.length){$('cx').focus();return}if(cd.id){MP.find(m=>m.id===cd.id).x=x}else{cd.id=nid();MP.push({id:cd.id,x})}saveMP();const id=cd.id;closeCd();czGo('frase',id)}
+   else{keepCd();const nome=cd.nome.trim().toUpperCase();if(!nome){$('cn').focus();return}if(!cd.ini){note('Grave ou escolha o começo do trecho.');return}
+    const o={id:cd.id||nid(),nome,resp:cd.resp.trim().toUpperCase(),ini:cd.ini,fim:cd.fim||null,o:cd.o??Date.now()};
+    try{await mTx('readwrite',s=>s.put(o));note('')}catch(_){note('Não consegui salvar a música neste aparelho.');return}await loadSongs();closeCd();czGo('song',o.id)}return}
+  return}
+ if(c==='v'){czGo(v);return}
+ if(c==='back'){czGo(cz.v==='song'?'mus':'fr');return}
+ if(c==='open'){czGo('frase',v);return}
+ if(c==='song'){czGo('song',v);return}
+ if(c==='step'){czStop();cz.step=+v;render();return}
+ if(c==='tempo'){czOpt.tempo=+v;sto('caa-canto-opt',czOpt);render();return}
+ if(c==='play'){czPlay();return}
+ if(c==='stop'){czStop();return}
+ if(c==='pad'){actx();tone(523,90,.1,'sine');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}b.classList.add('on');setTimeout(()=>b.classList.remove('on'),160);return}
+ if(c==='rec'){if(REC){REC.stop();return}await recStart(bl=>{if(myURL)URL.revokeObjectURL(myURL);myURL=URL.createObjectURL(bl);render()});render();return}
+ if(c==='mine'){czStop();if(myURL){cAu=new Audio(myURL);cAu.play().catch(()=>{})}return}
+ if(c==='model'){cz.step===5?czPlay():(()=>{const s=cz.step;cz.step=1;czPlay();cz.step=s})();return}
+ if(c==='newph'){cd={t:'ph',id:null,x:'',del:false};drawCd();setTimeout(()=>$('cx').focus(),30);return}
+ if(c==='edph'){const m=MP.find(m=>m.id===cz.id);cd={t:'ph',id:m.id,x:m.x,del:false};drawCd();return}
+ if(c==='newsong'){cd={t:'mus',id:null,nome:'',resp:'',ini:null,fim:null,del:false};drawCd();return}
+ if(c==='edsong'){const m=SONGS.find(x=>x.id===cz.id);cd={t:'mus',...m,del:false};drawCd();return}
+ if(c==='sini'){const m=SONGS.find(x=>x.id===cz.id);czStop();cz.ended=false;cz.show=false;render();const a=new Audio(URL.createObjectURL(m.ini));cAu=a;a.onended=()=>{cz.ended=true;render()};a.play().catch(()=>note('O som foi bloqueado. Toque de novo.'));return}
+ if(c==='showr'){cz.show=true;render();const m=SONGS.find(x=>x.id===cz.id);if(m&&m.fim)playBlob(m.fim);return}
+ if(c==='sfim'){const m=SONGS.find(x=>x.id===cz.id);playBlob(m&&m.fim);return}
+ if(c==='hide'){cz.show=false;cz.ended=false;render();return}
+});
+dl2.addEventListener('click',e=>{if(e.target===dl2)closeCd()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cd)closeCd()});
+const b2d=b=>new Promise(r=>{if(!b)return r(null);const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
+const d2b=async u=>u?await (await fetch(u)).blob():null;
+const expCanto=async()=>({MP,MUS:await Promise.all(SONGS.map(async m=>({...m,ini:await b2d(m.ini),fim:await b2d(m.fim)})))});
+const impCanto=async j=>{if(Array.isArray(j.MP)){MP=j.MP;saveMP()}if(Array.isArray(j.MUS)){for(const m of j.MUS){m.ini=await d2b(m.ini);m.fim=await d2b(m.fim);try{await mTx('readwrite',o=>o.put(m))}catch(_){}}await loadSongs()}};
+loadSongs().then(()=>{if(tab==='can'&&!ed&&!cd)render()});
 render();
 }
 
