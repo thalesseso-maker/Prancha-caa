@@ -2,3 +2,4 @@ node_modules/
 entrada/
 saida/
 out/
+__pycache__/
