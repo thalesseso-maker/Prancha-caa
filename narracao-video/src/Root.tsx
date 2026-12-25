@@ -2,6 +2,7 @@ import {Composition} from 'remotion';
 import {Narracao, type Legendas} from './Narracao';
 import type {Roteiro} from './Episodio';
 import {JaVou1} from './javou/Capitulo1';
+import {AFlorDaPele} from './javou/AFlorDaPele';
 import {OTroco} from './javou/OTroco';
 import {OGrito} from './ogrito/OGrito';
 
@@ -55,6 +56,18 @@ export const Root = () => (
       defaultProps={{duracao: 1, telas: [], cenas: []} as Roteiro}
       calculateMetadata={({props}) => ({
         durationInFrames: Math.max(1, Math.ceil((props.duracao + 0.5) * FPS)),
+      })}
+    />
+    <Composition
+      id="AFlorDaPele"
+      component={AFlorDaPele}
+      width={1080}
+      height={1920}
+      fps={FPS}
+      durationInFrames={FPS}
+      defaultProps={{duracao: 1, telas: [], cenas: []} as Roteiro}
+      calculateMetadata={({props}) => ({
+        durationInFrames: Math.max(1, Math.ceil((props.duracao + 1.2) * FPS)),
       })}
     />
   </>

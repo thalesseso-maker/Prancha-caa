@@ -118,7 +118,16 @@ type PessoaProps = {
   sentar?: number;
   marejado?: boolean;
   pisca?: boolean;
+  /** Quantas bolinhas de catapora aparecem no rosto (0 a 14). */
+  bolinhas?: number;
+  /** Veia saltada na testa: 0 a 1. */
+  veia?: number;
 };
+
+const LUGARES: Ponto[] = [[-74, 14], [70, -22], [-14, -46], [40, 74], [-52, 72], [0, 34], [86, 30], [-88, -22], [18, -58], [-24, 88], [64, 56], [-44, -52], [10, 92], [-68, 48]];
+export const Bolinha = ({s = 1}: {s?: number}) => (
+  <g transform={`scale(${s})`}><circle r={11} fill="#E5484D" /><circle cx={-3} cy={-3} r={4} fill="#FFB3A7" /></g>
+);
 
 export const Meia = ({dedo, pele = PELE}: {dedo?: boolean; pele?: string}) => (
   <>
@@ -153,7 +162,7 @@ export const Pantufa = () => (
 export const Pessoa = ({
   tipo, t, olhar = [0, 0], sobrancelha = 0, boca = 'sorriso', maoE, maoD, naMaoD,
   ajoelhar = 0, passo, descalco, mochila, olhosFechados,
-  visual = {}, pes, sentar = 0, marejado, pisca = true,
+  visual = {}, pes, sentar = 0, marejado, pisca = true, bolinhas = 0, veia = 0,
 }: PessoaProps) => {
   const adulta = tipo === 'mae';
   const {pele = PELE, sombra = SOMBRA, cabelo = tipo} = visual;
@@ -180,6 +189,8 @@ export const Pessoa = ({
           stroke={camisa} strokeWidth={adulta ? 50 : 46}
         />
         <circle cx={x} cy={y} r={adulta ? 25 : 23} fill={pele} />
+        {bolinhas > 4 && <circle cx={x + 4} cy={y - 2} r={7} fill="#E5484D" />}
+        {bolinhas > 6 && <circle cx={(sx + 2 * cxx + 5 * x) / 8} cy={(sy + 2 * cyy + 5 * y) / 8} r={7} fill="#E5484D" />}
       </g>
     );
   };
@@ -295,6 +306,8 @@ export const Pessoa = ({
             />
           </g>
         ))}
+        {veia > 0 && <path d="M34 -74 q16 10 8 22 q-6 10 8 18 M50 -60 q12 -2 18 8" stroke="#8E2F4F" strokeWidth={5 + veia * 6} fill="none" strokeLinecap="round" />}
+        {LUGARES.slice(0, Math.ceil(bolinhas)).map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><Bolinha s={Math.min(1, bolinhas - i)} /></g>)}
         {boca === 'sorriso' && <path d="M-28 54 Q0 82 28 54" stroke={TINTA} strokeWidth={8} fill="none" strokeLinecap="round" />}
         {boca === 'triste' && <path d="M-22 70 Q0 50 22 70" stroke={TINTA} strokeWidth={8} fill="none" strokeLinecap="round" />}
         {boca === 'riso' && <path d="M-34 48 H34 Q30 92 0 92 Q-30 92 -34 48 Z" fill="#6B1F24" />}
