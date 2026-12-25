@@ -1,36 +1,7 @@
 import type {ReactNode} from 'react';
-import {AbsoluteFill, Audio, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {TextoDaTela, useFonte, type Legendas, type Palavra} from '../Narracao';
-import {AMARELO, Balao, Cerebro, Chave, CORAL, Dino, Grito, Pessoa, Tenis} from './Desenhos';
-
-export type Roteiro = Legendas & {cenas: number[]};
-
-const CHAO = 1190;
-
-type CenaProps = {
-  /** Segundos desde o começo da cena. */
-  t: number;
-  /** Segundo, dentro da cena, em que a palavra é dita. */
-  em: (palavra: string) => number;
-};
-
-const rampa = (t: number, de: number, dur = 0.35) =>
-  interpolate(t, [de, de + dur], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-
-const salto = (t: number, de: number) =>
-  spring({frame: (t - de) * 30, fps: 30, config: {damping: 11, stiffness: 190}});
-
-const Em = ({x, y, s = 1, r = 0, o = 1, children}: {x: number; y: number; s?: number; r?: number; o?: number; children: ReactNode}) => (
-  <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} opacity={o}>{children}</g>
-);
-
-const Texto = ({x, y, tam, cor = '#fff', children}: {x: number; y: number; tam: number; cor?: string; children: string}) => (
-  <text x={x} y={y} textAnchor="middle" fontFamily="Poppins" fontWeight={800} fontSize={tam} fill={cor}>{children}</text>
-);
-
-const Coracao = ({cor}: {cor: string}) => (
-  <path d="M0 30 C-60 -10 -40 -60 0 -30 C40 -60 60 -10 0 30 Z" fill={cor} />
-);
+import {interpolate} from 'remotion';
+import {AMARELO, Balao, Cerebro, Chave, CORAL, Dino, Grito, Pessoa, Tenis} from '../Desenhos';
+import {CHAO, Coracao, Em, Episodio, rampa, salto, Texto, type CenaProps, type Roteiro} from '../Episodio';
 
 // 1. Quatro chamados que ele não ouve, e o grito.
 const Chamado = ({t, em}: CenaProps) => {
@@ -50,7 +21,7 @@ const Chamado = ({t, em}: CenaProps) => {
       })}
       <Em x={540} y={CHAO - (susto ? salto(t, grito) * 40 * Math.exp(-(t - grito) * 5) : 0)}>
         <Pessoa
-          tipo="teo" t={t} olhar={susto ? [0, -0.4] : [0.8, 0.9]} boca={susto ? 'aberta' : 'sorriso'}
+          tipo="thales" t={t} olhar={susto ? [0, -0.4] : [0.8, 0.9]} boca={susto ? 'aberta' : 'sorriso'}
           sobrancelha={susto ? 18 : 0} maoE={susto ? [-150, -470] : undefined}
           maoD={susto ? [150, -470] : [150, -300 + Math.sin(t * 9) * 26]}
           naMaoD={susto ? undefined : <Em x={10} y={-6} s={0.95}><Dino /></Em>}
@@ -71,7 +42,7 @@ const Canais = ({t, em}: CenaProps) => {
     <>
       <Em x={540} y={CHAO}>
         <Pessoa
-          tipo="teo" t={t} olhar={t < liga ? [0, 0] : [0, -1]} boca={t < liga ? 'sorriso' : 'reta'}
+          tipo="thales" t={t} olhar={t < liga ? [0, 0] : [0, -1]} boca={t < liga ? 'sorriso' : 'reta'}
           sobrancelha={t < liga ? 0 : 10} maoD={t < liga ? [160, -470 + Math.sin(t * 14) * 24] : undefined}
         />
       </Em>
@@ -138,7 +109,7 @@ const Caminho = ({t, em}: CenaProps) => {
       {t < acha + 0.3 && <Em x={900} y={CHAO} s={salto(t, larga - 0.4)}><Dino /></Em>}
       <Em x={x} y={CHAO}>
         <Pessoa
-          tipo="teo" t={t} descalco olhar={t < anda ? [0.5, -0.8] : t < adeus ? [1, 0.5] : [0, 0]}
+          tipo="thales" t={t} descalco olhar={t < anda ? [0.5, -0.8] : t < adeus ? [1, 0.5] : [0, 0]}
           boca={t >= larga ? 'aberta' : 'sorriso'} passo={andando ? t * 13 : undefined}
           maoD={t < larga ? [120, -270] : t < acha + 0.3 ? [150, -330] : [140, -400 + Math.sin(t * 8) * 14]}
           naMaoD={t < larga ? <Em x={-30} y={34} s={0.9}>{par}</Em> : t < acha + 0.3 ? undefined : <Em x={0} y={-6}><Dino /></Em>}
@@ -163,7 +134,7 @@ const Distantes = ({t, em}: CenaProps) => {
         <Pessoa tipo="mae" t={t} olhar={[-1, 0.2]} boca="triste" sobrancelha={14} maoE={[-20, -500]} maoD={[30, -470]} />
       </Em>
       <Em x={810} y={CHAO}>
-        <Pessoa tipo="teo" t={t + 1.3} olhar={[1, 0.9]} boca="triste" sobrancelha={20} />
+        <Pessoa tipo="thales" t={t + 1.3} olhar={[1, 0.9]} boca="triste" sobrancelha={20} />
       </Em>
       {t < vira ? (
         <Em x={400} y={175} s={salto(t, 0.1)}><Balao texto="Ele não liga..." tamanho={50} /></Em>
@@ -192,7 +163,7 @@ const Nome = ({t, em}: CenaProps) => {
     return (
       <>
         {t >= nome - 0.1 && <Em x={540} y={460} s={salto(t, nome - 0.1)}><Texto x={0} y={0} tam={290} cor={AMARELO}>TDAH</Texto></Em>}
-        {t < nome - 0.1 && <Em x={540} y={CHAO}><Pessoa tipo="teo" t={t} olhar={[0, -0.6]} boca="reta" sobrancelha={12} /></Em>}
+        {t < nome - 0.1 && <Em x={540} y={CHAO}><Pessoa tipo="thales" t={t} olhar={[0, -0.6]} boca="reta" sobrancelha={12} /></Em>}
         {cartao(700, 'preguiça', p - 0.15, p + 0.35)}
         {cartao(910, 'falta de educação', f - 0.15, e + 0.35)}
       </>
@@ -230,7 +201,7 @@ const Perto = ({t, em}: CenaProps) => {
         />
       </Em>
       <Em x={740} y={CHAO}>
-        <Pessoa tipo="teo" t={t + 1} olhar={k > 0.5 ? [-0.9, -0.1] : [0.6, 0.8]} boca={k > 0.5 ? 'sorriso' : 'triste'} sobrancelha={k > 0.5 ? 0 : 18} />
+        <Pessoa tipo="thales" t={t + 1} olhar={k > 0.5 ? [-0.9, -0.1] : [0.6, 0.8]} boca={k > 0.5 ? 'sorriso' : 'triste'} sobrancelha={k > 0.5 ? 0 : 18} />
       </Em>
       {t < chega && (
         <Em x={620} y={300} s={0.55 * salto(t, 0)}>
@@ -271,7 +242,7 @@ const Familia = ({t, em}: CenaProps) => {
     <>
       <path d="M330 480 C330 800 760 560 760 880" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - rampa(t, liga, Math.max(0.6, fim - liga))} stroke={AMARELO} strokeWidth={20} fill="none" strokeLinecap="round" />
       {retrato(330, 400, 220, '#7D4E9E', 'mae', <Em x={330} y={1170}><Pessoa tipo="mae" t={t} olhar={t > fim ? [0.9, 0.9] : [0, 0]} boca={t > fim ? 'aberta' : 'reta'} sobrancelha={t > fim ? 16 : 0} /></Em>)}
-      {retrato(760, 920, 220, '#3B7EA1', 'teo', <Em x={760} y={1430}><Pessoa tipo="teo" t={t + 1} olhar={[-0.7, -0.9]} /></Em>)}
+      {retrato(760, 920, 220, '#3B7EA1', 'thales', <Em x={760} y={1430}><Pessoa tipo="thales" t={t + 1} olhar={[-0.7, -0.9]} /></Em>)}
       {t > fim && <Em x={545} y={680} s={salto(t, fim) * 1.9}><Coracao cor={CORAL} /></Em>}
     </>
   );
@@ -321,7 +292,7 @@ const Virada = ({t, em}: CenaProps) => {
         <Pessoa tipo="menina" t={t} olhar={t > eco + 0.5 ? [0.9, 0] : [0, 0.5]} boca={t > eco + 0.5 ? 'sorriso' : 'triste'} sobrancelha={16} maoD={[194, -240]} />
       </Em>
       <Em x={735} y={CHAO}>
-        <Pessoa tipo="teo" t={t + 1} olhar={[-0.9, 0]} boca={t > eco + 0.5 ? 'sorriso' : 'reta'} sobrancelha={12} maoE={k > 0.5 ? [-194, -240] : undefined} />
+        <Pessoa tipo="thales" t={t + 1} olhar={[-0.9, 0]} boca={t > eco + 0.5 ? 'sorriso' : 'reta'} sobrancelha={12} maoE={k > 0.5 ? [-194, -240] : undefined} />
       </Em>
       {t > eco + 0.5 && <Em x={540} y={420} s={salto(t, eco + 0.5) * 2.4}><Coracao cor={CORAL} /></Em>}
     </>
@@ -340,39 +311,4 @@ const CENAS = [
   {Cena: Virada, fundo: '#8A4B2F', chao: '#5C2E1B'},
 ];
 
-const chave = (s: string) => s.toLowerCase().replace(/[^\p{L}]/gu, '');
-
-export const OGrito = ({duracao, telas, cenas}: Roteiro) => {
-  useFonte();
-  const {fps} = useVideoConfig();
-  const t = useCurrentFrame() / fps;
-  const n = Math.max(0, cenas.findLastIndex((c) => t >= c));
-  const inicio = cenas[n] ?? 0;
-  const palavras: Palavra[] = telas
-    .flatMap((x) => x.palavras)
-    .filter((p) => p.inicio >= inicio && p.inicio < (cenas[n + 1] ?? Infinity));
-  const em = (alvo: string) => {
-    const p = palavras.find((x) => chave(x.texto) === alvo);
-    if (!p) throw new Error(`Palavra "${alvo}" não está na cena ${n + 1}`);
-    return p.inicio - inicio;
-  };
-  const {Cena, fundo, chao} = CENAS[n];
-  const inicios = telas.map((x, i) => (i === 0 ? 0 : x.palavras[0].inicio));
-  const tela = inicios.findLastIndex((x) => t >= x);
-  const entrada = n === 0 ? 1 : spring({frame: (t - inicio) * fps, fps, config: {damping: 18, stiffness: 200}});
-
-  return (
-    <AbsoluteFill style={{background: fundo}}>
-      <Audio src={staticFile('narracao.wav')} />
-      <svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-        <g transform={`translate(540 700) scale(${1.08 - entrada * 0.08}) translate(-540 -700)`}>
-          <rect x={-100} y={CHAO - 30} width={1280} height={900} fill={chao} />
-          {telas.length > 0 && <Cena t={t - inicio} em={em} />}
-        </g>
-        <rect y={CHAO + 40} width={1080} height={800} fill={chao} />
-        <rect width={(1080 * Math.min(t, duracao)) / duracao} height={14} fill={AMARELO} />
-      </svg>
-      {tela >= 0 && <TextoDaTela key={tela} tela={telas[tela]} inicio={tela === 0 ? -1 : inicios[tela]} topo={940} letra={84} />}
-    </AbsoluteFill>
-  );
-};
+export const OGrito = (props: Roteiro) => <Episodio {...props} quadros={CENAS} />;

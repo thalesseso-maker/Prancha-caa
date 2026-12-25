@@ -9,7 +9,7 @@ export const CORAL = '#FF7A66';
 export const VERDE = '#6CCB5F';
 
 type Ponto = [number, number];
-type Boca = 'sorriso' | 'aberta' | 'triste' | 'reta';
+type Boca = 'sorriso' | 'aberta' | 'triste' | 'reta' | 'riso';
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
@@ -60,12 +60,16 @@ export const Cerebro = () => (
   </g>
 );
 
-export const Balao = ({texto, cor = '#fff', tamanho = 64}: {texto: string; cor?: string; tamanho?: number}) => {
+export const Balao = ({texto, cor = '#fff', tamanho = 64, ponta}: {texto: string; cor?: string; tamanho?: number; ponta?: Ponto}) => {
   const l = texto.length * tamanho * 0.64 + 60;
   const a = tamanho * 1.7;
   return (
     <g>
-      <path d={`M-20 ${a / 2 - 6} L-46 ${a / 2 + 44} L30 ${a / 2 - 6} Z`} fill={cor} />
+      {ponta ? (
+        <path d={`M${-l / 2 + 20} -20 L${ponta[0]} ${ponta[1]} L${-l / 2 + 20} 30 Z`} fill={cor} />
+      ) : (
+        <path d={`M-20 ${a / 2 - 6} L-46 ${a / 2 + 44} L30 ${a / 2 - 6} Z`} fill={cor} />
+      )}
       <rect x={-l / 2} y={-a / 2} width={l} height={a} rx={a / 2.6} fill={cor} />
       <text textAnchor="middle" y={tamanho * 0.35} fontSize={tamanho} fontWeight={800} fontFamily="Poppins" fill={TINTA}>
         {texto}
@@ -84,7 +88,7 @@ export const Grito = ({texto}: {texto: string}) => {
   return (
     <g>
       <polygon points={pontas} fill="#E5383B" stroke="#fff" strokeWidth={14} strokeLinejoin="round" />
-      <text textAnchor="middle" y={82} fontSize={230} fontWeight={800} fontFamily="Poppins" fill="#fff">
+      <text textAnchor="middle" y={Math.min(230, 920 / texto.length) * 0.355} fontSize={Math.min(230, 920 / texto.length)} fontWeight={800} fontFamily="Poppins" fill="#fff">
         {texto}
       </text>
     </g>
@@ -92,7 +96,7 @@ export const Grito = ({texto}: {texto: string}) => {
 };
 
 type PessoaProps = {
-  tipo: 'teo' | 'mae' | 'menina';
+  tipo: 'thales' | 'mae' | 'menina';
   t: number;
   olhar?: Ponto;
   /** Graus: positivo = preocupada, negativo = brava. */
@@ -106,12 +110,14 @@ type PessoaProps = {
   /** Fase do passo; undefined = parada. */
   passo?: number;
   descalco?: boolean;
+  mochila?: boolean;
+  olhosFechados?: boolean;
 };
 
 /** Origem no chão, entre os pés. Criança ≈ 620 de altura, adulta ≈ 910. */
 export const Pessoa = ({
   tipo, t, olhar = [0, 0], sobrancelha = 0, boca = 'sorriso', maoE, maoD, naMaoD,
-  ajoelhar = 0, passo, descalco,
+  ajoelhar = 0, passo, descalco, mochila, olhosFechados,
 }: PessoaProps) => {
   const adulta = tipo === 'mae';
   const respira = Math.sin(t * 2.4) * 3;
@@ -120,8 +126,8 @@ export const Pessoa = ({
   const cy = ombro - (adulta ? 122 : 118);
   const meio = adulta ? 84 : 62;
   const rx = adulta ? 98 : 112;
-  const camisa = tipo === 'teo' ? AMARELO : CORAL;
-  const calca = adulta ? '#33415C' : tipo === 'teo' ? '#2E6FBB' : '#6A4C93';
+  const camisa = tipo === 'thales' ? AMARELO : CORAL;
+  const calca = adulta ? '#33415C' : tipo === 'thales' ? '#2E6FBB' : '#6A4C93';
   const [ex, ey] = maoE ?? [-(meio + 42), quadril - 10];
   const [dx, dy] = maoD ?? [meio + 42, quadril - 10];
   const braco = (l: 1 | -1, x: number, y: number) => {
@@ -150,9 +156,14 @@ export const Pessoa = ({
         {!adulta && <path d={`M${x} ${quadril} V${quadril + 58}`} stroke={calca} strokeWidth={62} strokeLinecap="round" />}
         <g transform={`translate(${x} 0) scale(${l * 0.95} 0.95)`}>
           {descalco ? (
-            <rect x={-26} y={-34} width={66} height={34} rx={16} fill="#fff" />
+            <>
+              <rect x={-22} y={-66} width={44} height={56} rx={10} fill="#fff" />
+              <rect x={-26} y={-34} width={66} height={34} rx={16} fill="#fff" />
+              <path d="M-22 -52 H22" stroke="#3A86FF" strokeWidth={8} />
+              {l === 1 && <circle cx={34} cy={-14} r={9} fill={PELE} />}
+            </>
           ) : (
-            <Tenis cor={adulta ? '#7B2D3B' : tipo === 'teo' ? cor : '#fff'} />
+            <Tenis cor={adulta ? '#7B2D3B' : tipo === 'thales' ? cor : '#fff'} />
           )}
         </g>
       </g>
@@ -163,7 +174,7 @@ export const Pessoa = ({
       const a = ((de + ((ate - de) * i) / (n - 1)) * Math.PI) / 180;
       return <circle key={i} cx={Math.cos(a) * raio} cy={Math.sin(a) * raio} r={r} fill={CABELO} />;
     });
-  const piscando = t % 2.9 > 2.78;
+  const piscando = olhosFechados || t % 2.9 > 2.78;
   const [ox, oy] = olhar;
 
   return (
@@ -174,17 +185,21 @@ export const Pessoa = ({
         <>{perna(-1)}{perna(1)}</>
       )}
       {adulta && <g transform={`translate(0 ${cy})`}>{arco(140, 400, 11, 104, 50)}</g>}
+      {mochila && <rect x={-meio - 26} y={ombro + 6} width={meio * 2 + 52} height={176} rx={40} fill="#E5383B" />}
       <rect x={-22} y={ombro - 40} width={44} height={60} fill={SOMBRA} />
       <path
         d={`M${-meio} ${ombro + 40} Q${-meio} ${ombro} ${-meio + 40} ${ombro} H${meio - 40} Q${meio} ${ombro} ${meio} ${ombro + 40} L${meio + 6} ${quadril + 20} H${-meio - 6} Z`}
         fill={camisa}
       />
-      {tipo === 'teo' && (
+      {tipo === 'thales' && (
         <g transform={`translate(22 ${ombro + 122})`}>
           <g transform="translate(-36 38) scale(0.5)"><Dino soCabeca /></g>
           <path d="M-34 -18 H34 V24 Q34 38 20 38 H-20 Q-34 38 -34 24 Z" fill="#E8B420" />
         </g>
       )}
+      {mochila && [-1, 1].map((l) => (
+        <path key={l} d={`M${l * 40} ${ombro + 4} V${ombro + 118}`} stroke="#B3262B" strokeWidth={16} strokeLinecap="round" />
+      ))}
       {braco(-1, ex, ey)}
       <g transform={`translate(${dx} ${dy})`}>{naMaoD}</g>
       {braco(1, dx, dy)}
@@ -192,7 +207,7 @@ export const Pessoa = ({
         <circle cx={-rx} cy={10} r={22} fill={SOMBRA} />
         <circle cx={rx} cy={10} r={22} fill={SOMBRA} />
         <ellipse rx={rx} ry={adulta ? 104 : 106} fill={PELE} />
-        {tipo === 'teo' && arco(198, 342, 8, 104, 36)}
+        {tipo === 'thales' && arco(198, 342, 8, 104, 36)}
         {tipo === 'mae' && arco(196, 344, 8, 98, 36)}
         {tipo === 'menina' && (
           <>
@@ -211,7 +226,7 @@ export const Pessoa = ({
         {[-1, 1].map((l) => (
           <g key={l} transform={`translate(${l * 38} 8)`}>
             {piscando ? (
-              <path d="M-20 2 Q0 12 20 2" stroke={TINTA} strokeWidth={7} fill="none" strokeLinecap="round" />
+              <path d={olhosFechados ? 'M-20 8 Q0 -16 20 8' : 'M-20 2 Q0 12 20 2'} stroke={TINTA} strokeWidth={7} fill="none" strokeLinecap="round" />
             ) : (
               <>
                 <ellipse rx={22} ry={26} fill="#fff" />
@@ -227,9 +242,51 @@ export const Pessoa = ({
         ))}
         {boca === 'sorriso' && <path d="M-28 54 Q0 82 28 54" stroke={TINTA} strokeWidth={8} fill="none" strokeLinecap="round" />}
         {boca === 'triste' && <path d="M-22 70 Q0 50 22 70" stroke={TINTA} strokeWidth={8} fill="none" strokeLinecap="round" />}
+        {boca === 'riso' && <path d="M-34 48 H34 Q30 92 0 92 Q-30 92 -34 48 Z" fill="#6B1F24" />}
+        {boca === 'riso' && <path d="M-30 50 H30 V60 H-30 Z" fill="#fff" />}
         {boca === 'reta' && <path d="M-18 63 H18" stroke={TINTA} strokeWidth={8} strokeLinecap="round" />}
         {boca === 'aberta' && <ellipse cy={64} rx={20} ry={22} fill="#6B1F24" />}
       </g>
     </g>
   );
 };
+
+/** Origem no chão; anda para a direita. */
+export const Formiga = ({t, parada, pao = 1}: {t: number; parada?: boolean; pao?: number}) => (
+  <g>
+    {pao > 0 && (
+      <g transform={`translate(4 -82) rotate(${parada ? 0 : Math.sin(t * 12) * 4}) scale(${pao})`}>
+        <path d="M-92 0 V-78 Q-118 -92 -108 -122 Q-96 -146 -60 -142 H60 Q96 -146 108 -122 Q118 -92 92 -78 V0 Z" fill="#C98A45" />
+        <path d="M-76 -14 V-84 Q-98 -96 -90 -114 Q-82 -128 -56 -126 H56 Q82 -128 90 -114 Q98 -96 76 -84 V-14 Z" fill="#F6DCA6" />
+        {[[-40, -90], [22, -60], [48, -98], [-24, -40]].map(([x, y]) => <circle key={x} cx={x} cy={y} r={6} fill="#E3BF7D" />)}
+      </g>
+    )}
+    <g stroke={TINTA} strokeWidth={7} strokeLinecap="round" fill="none">
+      {[-34, -4, 26].map((x, i) => {
+        const p = parada ? 0 : Math.sin(t * 26 + i * 2.1) * 11;
+        return <path key={x} d={`M${x} -36 L${x - 10 + p} -18 L${x - 2 + p * 1.4} 0 M${x + 8} -36 L${x + 16 - p} -18 L${x + 22 - p * 1.4} 0`} />;
+      })}
+      <path d="M-14 -54 L-26 -86 M16 -54 L28 -86" />
+      <path d="M72 -64 Q80 -92 98 -94 M82 -60 Q98 -80 114 -76" strokeWidth={5} />
+    </g>
+    <ellipse cx={-48} cy={-44} rx={38} ry={25} fill="#4A2A20" />
+    <ellipse cx={8} cy={-44} rx={27} ry={19} fill="#4A2A20" />
+    <circle cx={64} cy={-46} r={27} fill="#4A2A20" />
+    <circle cx={72} cy={-52} r={10} fill="#fff" />
+    <circle cx={75} cy={-52} r={5} fill={TINTA} />
+    <path d="M68 -32 Q76 -26 84 -34" stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" />
+  </g>
+);
+
+/** Fogo em volta de uma cabeça; origem no centro dela. */
+export const Fogo = ({t, forca = 1}: {t: number; forca?: number}) => (
+  <g>
+    {['#E5383B', '#FF9F1C', AMARELO].map((cor, c) =>
+      Array.from({length: 9}, (_, i) => {
+        const g = -96 + i * 24;
+        const h = (250 - c * 52) * forca * (0.86 + 0.18 * Math.sin(t * 17 + i * 2.3 + c));
+        return <path key={`${c}${i}`} transform={`rotate(${g})`} d={`M-46 -60 Q-50 ${-h * 0.6} ${Math.sin(t * 9 + i) * 14} ${-h} Q50 ${-h * 0.6} 46 -60 Z`} fill={cor} />;
+      }),
+    )}
+  </g>
+);

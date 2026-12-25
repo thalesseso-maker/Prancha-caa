@@ -19,6 +19,8 @@ A transcrição pode errar palavras. Para corrigir, edite `saida/minha-fala.json
 ./fazer-video.sh --roteiro roteiros/o-grito.json entrada/minha-fala.m4a
 ```
 
+A série "Já vou" (Thales e Claudia) fica em `roteiros/ja-vou-N.json` e `src/javou/`.
+
 A legenda usa o texto do roteiro e as cenas seguem o ritmo da fala. Diferenças entre o roteiro e o que foi ouvido aparecem na tela, para conferir. "O grito" (TDAH, personagem Téo) está em `src/ogrito/`.
 
 ## Arquivos

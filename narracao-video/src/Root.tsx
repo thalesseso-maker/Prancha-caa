@@ -1,6 +1,8 @@
 import {Composition} from 'remotion';
 import {Narracao, type Legendas} from './Narracao';
-import {OGrito, type Roteiro} from './ogrito/OGrito';
+import type {Roteiro} from './Episodio';
+import {JaVou1} from './javou/Capitulo1';
+import {OGrito} from './ogrito/OGrito';
 
 const FPS = 30;
 
@@ -28,6 +30,18 @@ export const Root = () => (
       defaultProps={{duracao: 1, telas: [], cenas: []} as Roteiro}
       calculateMetadata={({props}) => ({
         durationInFrames: Math.max(1, Math.ceil((props.duracao + 1) * FPS)),
+      })}
+    />
+    <Composition
+      id="JaVou1"
+      component={JaVou1}
+      width={1080}
+      height={1920}
+      fps={FPS}
+      durationInFrames={FPS}
+      defaultProps={{duracao: 1, telas: [], cenas: []} as Roteiro}
+      calculateMetadata={({props}) => ({
+        durationInFrames: Math.max(1, Math.ceil((props.duracao + 2.9) * FPS)),
       })}
     />
   </>
