@@ -43,6 +43,8 @@ def dividir(palavras):
         cheia = prox and (
             len(atual) >= MAX_PALAVRAS or letras + len(prox["texto"]) > MAX_LETRAS
         )
+        if cheia and prox["texto"][-1] in ".!?…" and letras + len(prox["texto"]) <= MAX_LETRAS + 8:
+            cheia = False  # não deixa a última palavra da frase sozinha
         fim_de_frase = p["texto"][-1] in ".!?…"
         virgula = p["texto"][-1] in ",;:" and len(atual) >= 3
         pausa = prox and prox["inicio"] - p["fim"] > 0.6

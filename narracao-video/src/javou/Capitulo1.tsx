@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import {interpolate} from 'remotion';
 import {AMARELO, Balao, CORAL, Fogo, Formiga, Grito, Pessoa, Tenis} from '../Desenhos';
 import {CHAO, Em, Episodio, rampa, salto, Texto, type CenaProps, type Quadro, type Roteiro} from '../Episodio';
+import {Janela, Pedras, Rua, Varal} from './Salvador';
 
 const Fundo = ({cor, o = 1}: {cor: string; o?: number}) => (
   <rect x={-100} y={-100} width={1280} height={CHAO + 70} fill={cor} opacity={o} />
@@ -23,22 +24,6 @@ const Lancheira = () => (
   </g>
 );
 
-const Escola = () => (
-  <g>
-    <circle cx={910} cy={190} r={70} fill={AMARELO} />
-    <rect x={150} y={420} width={780} height={760} fill="#E9B872" />
-    <path d="M110 430 L540 230 L970 430 Z" fill="#B5533C" />
-    {[230, 700].map((x) => [520, 740].map((y) => <rect key={`${x}${y}`} x={x} y={y} width={150} height={130} rx={12} fill="#8ECAE6" />))}
-    <rect x={455} y={760} width={170} height={420} rx={14} fill="#7A4B2A" />
-    <rect x={310} y={330} width={460} height={110} rx={20} fill="#fff" />
-    <Texto x={540} y={410} tam={74} cor="#231815">ESCOLA</Texto>
-    <g stroke="#2B4C5F" strokeWidth={16} strokeLinecap="round">
-      {[-40, 20, 80, 140, 200, 880, 940, 1000, 1060, 1120].map((x) => <path key={x} d={`M${x} 900 V1190`} />)}
-      <path d="M-60 950 H215 M865 950 H1140" />
-    </g>
-  </g>
-);
-
 // 1. Dois volumes.
 const Volumes = ({t, em}: CenaProps) => {
   const fogo = em('incêndio');
@@ -56,7 +41,7 @@ const Volumes = ({t, em}: CenaProps) => {
             olhar={aceso ? [0, 0] : [0, 0.5]} maoE={aceso ? [-185, -720] : undefined} maoD={aceso ? [185, -720] : undefined}
           />
         </Em>
-        {!aceso && <Placa x={830} y={1030} nome="Claudia" detalhe="minha mãe" s={salto(t, 0.25)} />}
+        {!aceso && <Placa x={830} y={1030} nome="Claudia" detalhe="mainha" s={salto(t, 0.25)} />}
         <Texto x={540} y={110} tam={46}>VOLUME</Texto>
         {Array.from({length: 12}, (_, i) => (
           <rect key={i} x={186 + i * 60} y={135} width={46} height={64} rx={10} fill={i < nivel ? (aceso ? AMARELO : '#fff') : '#00000055'} />
@@ -66,8 +51,9 @@ const Volumes = ({t, em}: CenaProps) => {
   );
 };
 
-const Quarto = ({children}: {children?: ReactNode}) => (
+const Quarto = ({t, children}: {t: number; children?: ReactNode}) => (
   <>
+    <Em x={430} y={64}><Janela t={t} /></Em>
     <rect x={800} y={560} width={250} height={620} rx={12} fill="#7A4B2A" />
     <circle cx={835} cy={880} r={13} fill={AMARELO} />
     <ellipse cx={440} cy={CHAO + 2} rx={330} ry={24} fill="#ffffff" opacity={0.16} />
@@ -81,12 +67,14 @@ const SeteHoras = ({t, em}: CenaProps) => {
   const responde = em('já');
   const fala = t >= pede && t < responde;
   return (
-    <Quarto>
-      <Em x={540} y={240} r={t < 1.2 ? Math.sin(t * 60) * 7 : 0}>
+    <Quarto t={t}>
+      <Em x={300} y={165} s={0.62} r={t < 1.2 ? Math.sin(t * 60) * 7 : 0}>
         <circle cx={-62} cy={-104} r={36} fill="#E5383B" /><circle cx={62} cy={-104} r={36} fill="#E5383B" />
         <circle r={118} fill="#fff" stroke="#E5383B" strokeWidth={18} />
         <path d="M0 0 V-84 M0 0 L-28 48" stroke="#231815" strokeWidth={13} strokeLinecap="round" />
       </Em>
+      <rect x={446} y={326} width={310} height={56} rx={18} fill="#231815" opacity={0.78} />
+      <Texto x={601} y={366} tam={34}>Salvador, Bahia</Texto>
       <Em x={250} y={CHAO}>
         <Pessoa
           tipo="mae" t={t} olhar={[0.9, 0.5]} boca={fala ? (Math.sin(t * 22) > 0 ? 'aberta' : 'reta') : 'reta'}
@@ -110,7 +98,7 @@ const Caminho = ({t, em}: CenaProps) => {
   const para = acha - 0.45;
   if (t < acha) {
     return (
-      <Quarto>
+      <Quarto t={t}>
         <Em x={860} y={CHAO + 4} s={1.1}><Tenis cor="#E5383B" /><g transform="translate(86 0)"><Tenis cor="#3A86FF" /></g></Em>
         <Em x={interpolate(t, [0, para], [130, 480], {extrapolateRight: 'clamp'})} y={CHAO}>
           <Pessoa tipo="thales" t={t} descalco passo={t < para ? t * 11 : undefined} olhar={t < para ? [1, 0] : [0.7, 1]} boca={t < para ? 'sorriso' : 'aberta'} />
@@ -173,8 +161,8 @@ const Portao = ({t, em}: CenaProps) => {
   const z = 1 + k * 1.9;
   return (
     <g transform={`translate(540 ${interpolate(k, [0, 1], [CHAO, 850])}) scale(${z}) translate(-540 ${-CHAO})`}>
-      <Escola />
-      <rect x={-100} y={CHAO - 30} width={1280} height={500} fill="#5F6B73" />
+      <Rua t={t} />
+      <Pedras />
       <Em x={540} y={CHAO}>
         <Pessoa
           tipo="thales" t={t} descalco mochila olhar={k > 0 ? [0, 1] : [0, 0]} boca={k > 0 ? 'aberta' : 'sorriso'}
@@ -193,7 +181,8 @@ const Portao = ({t, em}: CenaProps) => {
 const Olhares = ({t, em}: CenaProps) => {
   const lerdo = em('lerdo') - 0.1;
   const eu = em('eu');
-  const nervosa = em('nervosa') - 0.1;
+  const errado = em('errado') - 0.1;
+  const encolhe = 1 - 0.45 * rampa(t, errado, em('vez') + 0.4 - errado);
   return (
     <>
       <Em x={270} y={CHAO}>
@@ -209,24 +198,31 @@ const Olhares = ({t, em}: CenaProps) => {
           </g>
         ))}
       </Em>
-      <rect x={540} y={-100} width={640} height={CHAO + 70} fill="#8E1B1B" />
+      <rect x={540} y={-100} width={640} height={CHAO + 70} fill="#34406B" />
       <Em x={810} y={CHAO}>
-        {t >= nervosa && <Em x={0} y={-790} s={salto(t, nervosa) * 1.08}><Fogo t={t} /></Em>}
-        <Pessoa tipo="mae" t={t} boca={t >= nervosa ? 'riso' : 'reta'} sobrancelha={t >= nervosa ? -26 : -6} maoE={[-140, -520]} maoD={[140, -520]} />
+        <g transform={`scale(${encolhe})`}><Pessoa tipo="thales" t={t} descalco mochila boca="triste" sobrancelha={22} olhar={[0, 1]} /></g>
       </Em>
+      {[['errado', 660, 420], ['outra', 960, 330], ['vez', 810, 560]].map(([p, x, y]) => {
+        const de = em(p as string) - 0.05;
+        return t >= de && (
+          <Em key={p} x={x as number} y={y as number} s={salto(t, de)}>
+            <path d="M-52 -52 L52 52 M52 -52 L-52 52" stroke="#E5383B" strokeWidth={30} strokeLinecap="round" />
+          </Em>
+        );
+      })}
       {t < eu && <rect x={540} y={-100} width={640} height={CHAO + 200} fill="#1B1220" opacity={0.88} />}
       {t >= eu && <rect x={-100} y={-100} width={640} height={CHAO + 200} fill="#1B1220" opacity={0.62 * rampa(t, eu, 0.2)} />}
       <rect x={534} y={-100} width={12} height={CHAO + 140} fill="#fff" />
       <Em x={270} y={150} s={salto(t, 0)}><Balao texto="ela vê" tamanho={52} /></Em>
-      {t >= eu && <Em x={810} y={110} s={salto(t, eu)}><Balao texto="eu vejo" tamanho={52} /></Em>}
+      {t >= eu && <Em x={810} y={110} s={salto(t, eu)}><Balao texto="eu sinto" tamanho={52} /></Em>}
     </>
   );
 };
 
-const Calcada = ({children}: {children: ReactNode}) => (
+const Calcada = ({t, children}: {t: number; children: ReactNode}) => (
   <>
-    <g opacity={0.55}><Escola /></g>
-    <rect x={-100} y={CHAO - 30} width={1280} height={200} fill="#5F6B73" />
+    <g opacity={0.6}><Rua t={t} /></g>
+    <Pedras />
     {children}
   </>
 );
@@ -238,7 +234,7 @@ const Riso = ({t, em}: CenaProps) => {
   const ri = em('ri');
   const pulo = (de: number) => (t >= de ? -Math.abs(Math.sin((t - de) * 11)) * 16 : 0);
   return (
-    <Calcada>
+    <Calcada t={t}>
       <Em x={310} y={CHAO + pulo(riu)}>
         <Pessoa tipo="mae" t={t} olhar={t >= olha ? [0.9, 1] : [0.9, 0.2]} boca={t >= riu ? 'riso' : 'reta'} olhosFechados={t >= riu} sobrancelha={t >= riu ? 4 : t >= olha ? 14 : -14} maoD={t >= riu ? [30, -520] : undefined} />
       </Em>
@@ -253,14 +249,15 @@ const Riso = ({t, em}: CenaProps) => {
 // 8. A formiga conseguiu.
 const Conseguiu = ({t, em}: CenaProps) => {
   const diz = em('formiga') - 0.15;
+  const fim = em('conseguiu') + 0.6;
   return (
-    <Calcada>
+    <Calcada t={t}>
       <Em x={250} y={CHAO}>
-        <Pessoa tipo="mae" t={t} olhar={t < diz ? [0.9, 0.5] : [0.3, 1]} boca={t < diz ? 'sorriso' : 'reta'} maoE={t < diz ? undefined : [40, -520]} />
+        <Pessoa tipo="mae" t={t} olhar={t < diz ? [0.9, 0.5] : [0.3, 1]} boca="sorriso" maoE={t < diz ? undefined : [40, -520]} />
         {t >= diz && <g transform="translate(18 -520) rotate(-20)"><rect x={-13} y={-24} width={26} height={48} rx={6} fill="#231815" /><circle r={17} fill="#fff" /><path d="M0 0 V-10 M0 0 H7" stroke="#231815" strokeWidth={4} /></g>}
       </Em>
       <Em x={740} y={CHAO}>
-        <Pessoa tipo="thales" t={t + 1} descalco mochila olhar={[-0.9, -0.8]} boca={Math.sin(t * 20) > 0 && t < em('mãe') + 0.4 ? 'aberta' : 'sorriso'} naMaoD={<Lancheira />} maoE={t >= diz ? [-140, -450] : undefined} />
+        <Pessoa tipo="thales" t={t + 1} descalco mochila olhar={[-0.9, -0.8]} boca={Math.sin(t * 20) > 0 && t < fim ? 'aberta' : 'sorriso'} naMaoD={<Lancheira />} maoE={t >= diz ? [-140, -450] : undefined} />
       </Em>
       {t >= diz && (
         <Em x={720} y={270} s={salto(t, diz)}>
@@ -274,19 +271,98 @@ const Conseguiu = ({t, em}: CenaProps) => {
   );
 };
 
-// 9. Que formiga?
-const Pergunta = ({t}: CenaProps) => {
-  const anda = Math.max(0, t - 0.25);
+// 9. A vida da formiga está ganha.
+const VaEstudar = ({t, em}: CenaProps) => {
+  const oxe = em('oxe');
+  const estudar = em('vá');
+  const vida = em('vida') - 0.1;
+  const falando = t >= oxe && t < em('ganha') + 0.5;
   return (
-    <Calcada>
-      <rect x={-100} y={-100} width={1280} height={CHAO + 300} fill="#14202B" opacity={0.38 * rampa(t, 0.3, 1.2)} />
-      <Em x={250 - anda * 270} y={CHAO}>
-        <Pessoa tipo="mae" t={t} olhar={[-1, 0]} boca="reta" passo={anda ? t * 9 : undefined} />
+    <Calcada t={t}>
+      <Em x={250} y={CHAO}>
+        <Pessoa
+          tipo="mae" t={t} olhar={[0.9, 0.5]} boca={falando && Math.sin(t * 22) > -0.2 ? 'aberta' : 'sorriso'} sobrancelha={falando ? -12 : 0}
+          maoE={[-120, -430]} maoD={t >= estudar ? [215, -640 + Math.sin(t * 13) * 14] : undefined}
+        />
       </Em>
-      <Em x={740} y={CHAO}>
-        <Pessoa tipo="thales" t={t + 1} descalco mochila olhar={t < 2.3 ? [-1, -0.3] : [-0.5, 1]} boca={t < 2.6 ? 'reta' : 'sorriso'} sobrancelha={t < 2.6 ? 12 : 0} naMaoD={<Lancheira />} />
+      <Em x={780} y={CHAO}>
+        <Pessoa tipo="thales" t={t + 1} descalco mochila olhar={t < vida ? [-0.9, -0.8] : [0, -1]} boca="reta" sobrancelha={12} naMaoD={<Lancheira />} />
       </Em>
-      <Em x={-60 + Math.max(0, t - 0.9) * 190} y={CHAO + 22} s={0.55}><Formiga t={t} /></Em>
+      {t >= oxe && t < estudar && <Em x={700} y={350} s={salto(t, oxe)}><Balao texto="Oxe!" tamanho={96} cor={CORAL} ponta={[-270, 60]} /></Em>}
+      {t >= estudar && t < vida && <Em x={735} y={390} s={salto(t, estudar)}><Balao texto="Vá estudar!" tamanho={62} cor={CORAL} ponta={[-300, 40]} /></Em>}
+      {t >= vida && (
+        <Em x={725} y={290} s={salto(t, vida)}>
+          <path d="M-200 100 L-315 160 L-130 150 Z" fill="#CFE6F7" />
+          <rect x={-300} y={-215} width={600} height={400} rx={110} fill="#CFE6F7" />
+          <circle cx={205} cy={-130} r={38} fill={AMARELO} />
+          <path d="M-215 150 V-90 M215 150 V-60" stroke="#8A5A2B" strokeWidth={18} strokeLinecap="round" />
+          <g transform={`rotate(${Math.sin(t * 2.6) * 4} 0 -90)`}>
+            <Em x={-6} y={118} r={-7} s={1.35}><Formiga t={t} parada pao={0} /><path d="M52 -62 H92 V-52 Q82 -40 72 -52 Q62 -40 52 -52 Z" fill="#231815" /></Em>
+            <path d="M-215 -70 Q0 190 215 -45 Q0 118 -215 -70 Z" fill="#E5383B" />
+            <path d="M-150 14 L-138 -6 M-80 66 L-72 40 M80 66 L74 42 M150 20 L140 0" stroke={AMARELO} strokeWidth={10} />
+          </g>
+          <Em x={150} y={130}><circle r={34} fill="#3FA34D" /><ellipse cy={-24} rx={22} ry={8} fill="#fff" /><path d="M4 -26 L20 -66" stroke="#E5383B" strokeWidth={7} strokeLinecap="round" /></Em>
+        </Em>
+      )}
+    </Calcada>
+  );
+};
+
+// 10. Festa no formigueiro.
+const Festa = ({t, em}: CenaProps) => {
+  const chega = em('chegou');
+  const festa = em('festa') - 0.35;
+  const ninguem = em('ninguém');
+  const x = interpolate(t, [0, chega + 0.9], [-120, 540], {extrapolateRight: 'clamp'});
+  const pulo = (i: number) => (t >= festa ? Math.abs(Math.sin(t * 8 + i * 0.9)) * 46 : 0);
+  return (
+    <>
+      <path d="M-100 1160 V260 Q540 -60 1180 260 V1160 Z" fill="#8A5230" />
+      <path d="M-100 1160 V420 Q540 120 1180 420 V1160 Z" fill="#A8683E" />
+      {t >= festa - 0.3 && <g opacity={rampa(t, festa - 0.3, 0.3)}><Varal t={t} y={250} /></g>}
+      <rect x={-100} y={1130} width={1280} height={200} fill="#6E3F22" />
+      {([[150, 1, 1.15], [330, 1, 0.95], [760, -1, 0.95], [935, -1, 1.15]] as const).map(([fx, l, s], i) => (
+        <g key={fx} transform={`translate(${fx} ${1130 - pulo(i)}) scale(${l * s} ${s})`}><Formiga t={t + i} parada={t < festa} pao={0} /></g>
+      ))}
+      {t >= festa && [70, 1010].map((tx, i) => (
+        <Em key={tx} x={tx} y={1130} s={salto(t, festa) * (1 + Math.abs(Math.sin(t * 16 + i)) * 0.06)}>
+          <path d="M-52 -128 H52 L36 0 H-36 Z" fill="#E5383B" /><path d="M-50 -110 L-20 -12 L10 -110 L36 -12 M50 -110 L20 -12" stroke={AMARELO} strokeWidth={7} fill="none" /><ellipse cy={-128} rx={54} ry={16} fill="#fff" />
+        </Em>
+      ))}
+      <Em x={x} y={1130 - pulo(5) * 0.8} s={1.9}><Formiga t={t} parada={t > chega + 0.9} /></Em>
+      {t >= festa && Array.from({length: 26}, (_, i) => (
+        <rect key={i} x={(i * 197) % 1080} y={(((t - festa) * 260 + i * 131) % 1000) + 60} width={18} height={18} rx={4} fill={['#E5383B', AMARELO, '#3FA34D', '#3A86FF'][i % 4]} transform={`rotate(${Math.sin(t * 3 + i) * 10})`} />
+      ))}
+      {t >= ninguem && (
+        <Em x={540} y={500} s={salto(t, ninguem)}>
+          <rect x={-150} y={-120} width={300} height={210} rx={60} fill="#fff" />
+          <Em x={-16} y={40} s={1.7}><Tenis cor="#E5383B" /></Em>
+          <path d="M-120 70 L120 -100" stroke="#231815" strokeWidth={20} strokeLinecap="round" />
+        </Em>
+      )}
+    </>
+  );
+};
+
+// 11. Que formiga?
+const Pergunta = ({t, em}: CenaProps) => {
+  const sai = em('mainha');
+  const chega = em('meia') + 0.3;
+  const fim = em('formiga') + 0.5;
+  const entra = rampa(t, 0, chega);
+  return (
+    <Calcada t={t}>
+      <rect x={-100} y={-100} width={1280} height={CHAO + 300} fill="#14202B" opacity={0.36 * rampa(t, sai, 1)} />
+      <Em x={250 - Math.max(0, t - sai) * 250} y={CHAO}>
+        <Pessoa tipo="mae" t={t} olhar={t < sai ? [0.9, 0.4] : [-1, 0]} boca={t < sai ? 'sorriso' : 'reta'} passo={t >= sai ? t * 9 : undefined} />
+      </Em>
+      <Em x={interpolate(entra, [0, 1], [780, 560])} y={CHAO - 6} s={interpolate(entra, [0, 1], [1, 0.88])}>
+        <Pessoa
+          tipo="thales" t={t + 1} descalco mochila passo={t < chega ? t * 10 : undefined}
+          olhar={t < chega ? [-0.8, 0] : t < fim ? [-0.9, -0.2] : [0.8, 1]} boca={t < fim ? 'reta' : 'sorriso'} sobrancelha={t < fim ? 14 : 0} naMaoD={<Lancheira />}
+        />
+      </Em>
+      {t > sai && <Em x={1130 - (t - sai) * 95} y={CHAO + 20}><g transform="scale(-0.8 0.8)"><Formiga t={t} pao={0} /></g></Em>}
     </Calcada>
   );
 };
@@ -300,13 +376,14 @@ const QUADROS: Quadro[] = [
   {Cena: Olhares, fundo: '#5E8C61', chao: '#262D44'},
   {Cena: Riso, fundo: '#7CC0D8', chao: '#3B454C'},
   {Cena: Conseguiu, fundo: '#7CC0D8', chao: '#3B454C'},
+  {Cena: VaEstudar, fundo: '#7CC0D8', chao: '#3B454C'},
+  {Cena: Festa, fundo: '#5B331B', chao: '#40230F'},
   {Cena: Pergunta, fundo: '#7CC0D8', chao: '#2C353C'},
 ];
 
 const Fecho = () => (
     <div style={{position: 'absolute', top: 1310, width: 1080, textAlign: 'center', fontFamily: 'Poppins', fontWeight: 800, color: '#fff'}}>
       <div style={{fontSize: 130, lineHeight: 1.1, color: AMARELO}}>Já vou</div>
-      <div style={{fontSize: 48, marginTop: 12}}>capítulo 1 de 7</div>
     </div>
 );
 
