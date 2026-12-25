@@ -273,10 +273,10 @@ const Conseguiu = ({t, em}: CenaProps) => {
 
 // 9. A vida da formiga está ganha.
 const VaEstudar = ({t, em}: CenaProps) => {
-  const oxe = em('oxe');
+  const chama = em('thales');
   const estudar = em('vá');
   const vida = em('vida') - 0.1;
-  const falando = t >= oxe && t < em('ganha') + 0.5;
+  const falando = t >= chama && t < em('ganha') + 0.5;
   return (
     <Calcada t={t}>
       <Em x={250} y={CHAO}>
@@ -288,7 +288,6 @@ const VaEstudar = ({t, em}: CenaProps) => {
       <Em x={780} y={CHAO}>
         <Pessoa tipo="thales" t={t + 1} descalco mochila olhar={t < vida ? [-0.9, -0.8] : [0, -1]} boca="reta" sobrancelha={12} naMaoD={<Lancheira />} />
       </Em>
-      {t >= oxe && t < estudar && <Em x={700} y={350} s={salto(t, oxe)}><Balao texto="Oxe!" tamanho={96} cor={CORAL} ponta={[-270, 60]} /></Em>}
       {t >= estudar && t < vida && <Em x={735} y={390} s={salto(t, estudar)}><Balao texto="Vá estudar!" tamanho={62} cor={CORAL} ponta={[-300, 40]} /></Em>}
       {t >= vida && (
         <Em x={725} y={290} s={salto(t, vida)}>
