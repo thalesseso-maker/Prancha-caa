@@ -9,7 +9,7 @@ export const CORAL = '#FF7A66';
 export const VERDE = '#6CCB5F';
 
 type Ponto = [number, number];
-type Boca = 'sorriso' | 'aberta' | 'triste' | 'reta' | 'riso';
+type Boca = 'sorriso' | 'aberta' | 'triste' | 'reta' | 'riso' | 'segura' | 'ziper';
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
@@ -112,22 +112,59 @@ type PessoaProps = {
   descalco?: boolean;
   mochila?: boolean;
   olhosFechados?: boolean;
+  visual?: {pele?: string; sombra?: string; camisa?: string; calca?: string; cabelo?: string};
+  /** Calçado de cada pé: [esquerdo, direito] na tela. */
+  pes?: [ReactNode, ReactNode];
+  sentar?: number;
+  marejado?: boolean;
+  pisca?: boolean;
 };
+
+export const Meia = ({dedo, pele = PELE}: {dedo?: boolean; pele?: string}) => (
+  <>
+    <rect x={-22} y={-66} width={44} height={56} rx={10} fill="#fff" />
+    <rect x={-26} y={-34} width={66} height={34} rx={16} fill="#fff" />
+    <path d="M-22 -52 H22" stroke="#3A86FF" strokeWidth={8} />
+    {dedo && <circle cx={34} cy={-14} r={9} fill={pele} />}
+  </>
+);
+
+export const Sandalia = () => (
+  <>
+    <path d="M-22 -40 H20 Q50 -30 54 -12 H-24 Z" fill={PELE} />
+    <rect x={-32} y={-12} width={92} height={12} rx={6} fill="#6B4423" />
+    <path d="M-20 -12 L-6 -40 M16 -12 L32 -34 M-20 -36 H4" stroke="#B5533C" strokeWidth={9} strokeLinecap="round" />
+  </>
+);
+
+/** Pantufa de coelho. */
+export const Pantufa = () => (
+  <>
+    <path d="M8 -52 Q-6 -112 14 -110 Q30 -104 24 -52 Z M30 -50 Q40 -106 56 -96 Q66 -84 42 -44 Z" fill="#FF9EC4" />
+    <path d="M12 -58 Q4 -98 15 -98 M36 -54 Q46 -90 52 -86" stroke="#FFD6E6" strokeWidth={8} fill="none" strokeLinecap="round" />
+    <path d="M-36 0 V-40 Q-34 -62 -6 -58 Q34 -66 62 -40 Q82 -18 66 0 Z" fill="#FF9EC4" />
+    <ellipse cx={-16} cy={-46} rx={24} ry={11} fill="#E57CA8" />
+    <circle cx={32} cy={-34} r={5} fill={TINTA} /><circle cx={54} cy={-30} r={5} fill={TINTA} />
+    <circle cx={64} cy={-20} r={6} fill="#fff" /><path d="M-36 -4 H70" stroke="#fff" strokeWidth={8} strokeLinecap="round" />
+  </>
+);
 
 /** Origem no chão, entre os pés. Criança ≈ 620 de altura, adulta ≈ 910. */
 export const Pessoa = ({
   tipo, t, olhar = [0, 0], sobrancelha = 0, boca = 'sorriso', maoE, maoD, naMaoD,
   ajoelhar = 0, passo, descalco, mochila, olhosFechados,
+  visual = {}, pes, sentar = 0, marejado, pisca = true,
 }: PessoaProps) => {
   const adulta = tipo === 'mae';
+  const {pele = PELE, sombra = SOMBRA, cabelo = tipo} = visual;
   const respira = Math.sin(t * 2.4) * 3;
-  const quadril = adulta ? mix(-400, -160, ajoelhar) : -190;
+  const quadril = adulta ? mix(-400, -160, ajoelhar) : mix(-190, -46, sentar);
   const ombro = quadril - (adulta ? 250 : 180) + respira;
   const cy = ombro - (adulta ? 122 : 118);
   const meio = adulta ? 84 : 62;
   const rx = adulta ? 98 : 112;
-  const camisa = tipo === 'thales' ? AMARELO : CORAL;
-  const calca = adulta ? '#33415C' : tipo === 'thales' ? '#2E6FBB' : '#6A4C93';
+  const camisa = visual.camisa ?? (tipo === 'thales' ? AMARELO : CORAL);
+  const calca = visual.calca ?? (adulta ? '#33415C' : tipo === 'thales' ? '#2E6FBB' : '#6A4C93');
   const [ex, ey] = maoE ?? [-(meio + 42), quadril - 10];
   const [dx, dy] = maoD ?? [meio + 42, quadril - 10];
   const braco = (l: 1 | -1, x: number, y: number) => {
@@ -137,34 +174,34 @@ export const Pessoa = ({
     const cyy = (sy + y) / 2 + 20;
     return (
       <g fill="none" strokeLinecap="round">
-        <path d={`M${sx} ${sy} Q${cxx} ${cyy} ${x} ${y}`} stroke={PELE} strokeWidth={adulta ? 38 : 34} />
+        <path d={`M${sx} ${sy} Q${cxx} ${cyy} ${x} ${y}`} stroke={pele} strokeWidth={adulta ? 38 : 34} />
         <path
           d={`M${sx} ${sy} Q${mix(sx, cxx, 0.45)} ${mix(sy, cyy, 0.45)} ${mix(mix(sx, cxx, 0.45), mix(cxx, x, 0.45), 0.45)} ${mix(mix(sy, cyy, 0.45), mix(cyy, y, 0.45), 0.45)}`}
           stroke={camisa} strokeWidth={adulta ? 50 : 46}
         />
-        <circle cx={x} cy={y} r={adulta ? 25 : 23} fill={PELE} />
+        <circle cx={x} cy={y} r={adulta ? 25 : 23} fill={pele} />
       </g>
     );
   };
+  const pe = (l: 1 | -1) =>
+    pes?.[l === -1 ? 0 : 1] ??
+    (descalco ? <Meia dedo={l === 1} pele={pele} /> : <Tenis cor={adulta ? '#7B2D3B' : tipo === 'thales' ? (l === -1 ? '#E5383B' : '#3A86FF') : '#fff'} />);
+  const pernaSentada = (l: 1 | -1) => (
+    <g key={l}>
+      <path d={`M${l * 30} ${quadril + 14} L${l * 118} -26`} stroke={pele} strokeWidth={38} strokeLinecap="round" />
+      <path d={`M${l * 30} ${quadril + 14} L${l * 72} -30`} stroke={calca} strokeWidth={60} strokeLinecap="round" />
+      <g transform={`translate(${l * 136} -4) rotate(${l * -24}) scale(${l * 0.95} 0.95)`}>{pe(l)}</g>
+    </g>
+  );
   const perna = (l: 1 | -1) => {
     const giro = passo === undefined ? 0 : Math.sin(passo) * 26 * l;
     const x = l * (adulta ? 40 : 34);
-    const cor = l === -1 ? '#E5383B' : '#3A86FF';
     return (
       <g transform={`rotate(${giro} ${x} ${quadril})`}>
         <path d={`M${x} ${quadril} V-34`} stroke={adulta ? calca : PELE} strokeWidth={adulta ? 60 : 38} strokeLinecap="round" />
         {!adulta && <path d={`M${x} ${quadril} V${quadril + 58}`} stroke={calca} strokeWidth={62} strokeLinecap="round" />}
         <g transform={`translate(${x} 0) scale(${l * 0.95} 0.95)`}>
-          {descalco ? (
-            <>
-              <rect x={-22} y={-66} width={44} height={56} rx={10} fill="#fff" />
-              <rect x={-26} y={-34} width={66} height={34} rx={16} fill="#fff" />
-              <path d="M-22 -52 H22" stroke="#3A86FF" strokeWidth={8} />
-              {l === 1 && <circle cx={34} cy={-14} r={9} fill={PELE} />}
-            </>
-          ) : (
-            <Tenis cor={adulta ? '#7B2D3B' : tipo === 'thales' ? cor : '#fff'} />
-          )}
+          {pe(l)}
         </g>
       </g>
     );
@@ -174,7 +211,7 @@ export const Pessoa = ({
       const a = ((de + ((ate - de) * i) / (n - 1)) * Math.PI) / 180;
       return <circle key={i} cx={Math.cos(a) * raio} cy={Math.sin(a) * raio} r={r} fill={CABELO} />;
     });
-  const piscando = olhosFechados || t % 2.9 > 2.78;
+  const piscando = olhosFechados || (pisca && t % 2.9 > 2.78);
   const [ox, oy] = olhar;
 
   return (
@@ -182,11 +219,13 @@ export const Pessoa = ({
       {ajoelhar > 0.5 ? (
         <path d={`M-70 ${quadril} H70 L128 -40 Q132 0 96 0 H-96 Q-132 0 -128 -40 Z`} fill={calca} />
       ) : (
-        <>{perna(-1)}{perna(1)}</>
+        sentar > 0.5 ? <>{pernaSentada(-1)}{pernaSentada(1)}</> : <>{perna(-1)}{perna(1)}</>
       )}
-      {adulta && <g transform={`translate(0 ${cy})`}>{arco(140, 400, 11, 104, 50)}</g>}
+      {cabelo === 'mae' && <g transform={`translate(0 ${cy})`}>{arco(140, 400, 11, 104, 50)}</g>}
+      {cabelo === 'liso' && <rect x={-122} y={cy - 116} width={244} height={300} rx={100} fill={CABELO} />}
+      {cabelo === 'coque' && <circle cx={0} cy={cy - 138} r={56} fill={CABELO} />}
       {mochila && <rect x={-meio - 26} y={ombro + 6} width={meio * 2 + 52} height={176} rx={40} fill="#E5383B" />}
-      <rect x={-22} y={ombro - 40} width={44} height={60} fill={SOMBRA} />
+      <rect x={-22} y={ombro - 40} width={44} height={60} fill={sombra} />
       <path
         d={`M${-meio} ${ombro + 40} Q${-meio} ${ombro} ${-meio + 40} ${ombro} H${meio - 40} Q${meio} ${ombro} ${meio} ${ombro + 40} L${meio + 6} ${quadril + 20} H${-meio - 6} Z`}
         fill={camisa}
@@ -204,12 +243,27 @@ export const Pessoa = ({
       <g transform={`translate(${dx} ${dy})`}>{naMaoD}</g>
       {braco(1, dx, dy)}
       <g transform={`translate(${ox * 5} ${cy}) rotate(${ox * 3})`}>
-        <circle cx={-rx} cy={10} r={22} fill={SOMBRA} />
-        <circle cx={rx} cy={10} r={22} fill={SOMBRA} />
-        <ellipse rx={rx} ry={adulta ? 104 : 106} fill={PELE} />
-        {tipo === 'thales' && arco(198, 342, 8, 104, 36)}
-        {tipo === 'mae' && arco(196, 344, 8, 98, 36)}
-        {tipo === 'menina' && (
+        <circle cx={-rx} cy={10} r={22} fill={sombra} />
+        <circle cx={rx} cy={10} r={22} fill={sombra} />
+        <ellipse rx={rx} ry={adulta ? 104 : 106} fill={pele} />
+        {cabelo === 'thales' && arco(198, 342, 8, 104, 36)}
+        {cabelo === 'mae' && arco(196, 344, 8, 98, 36)}
+        {(cabelo === 'liso' || cabelo === 'coque') && <path d="M-100 -20 Q-110 -120 0 -118 Q110 -120 100 -20 Q70 -78 10 -78 Q-60 -74 -100 -20 Z" fill={CABELO} />}
+        {cabelo === 'quepe' && (
+          <>
+            <path d="M-98 -34 Q-104 -70 -84 -76 H84 Q104 -70 98 -34 Z" fill="#9A9A9A" />
+            <path d="M-108 -58 Q-116 -140 0 -142 Q116 -140 108 -58 Z" fill="#23395B" /><path d="M-112 -62 H112 Q84 -34 0 -34 Q-84 -34 -112 -62 Z" fill="#14233A" />
+            <circle cx={0} cy={-92} r={17} fill={AMARELO} />
+          </>
+        )}
+        {cabelo === 'turbante' && (
+          <>
+            <path d="M-108 -26 Q-128 -150 0 -164 Q128 -150 108 -26 Q60 -74 0 -74 Q-60 -74 -108 -26 Z" fill="#fff" />
+            <path d="M-100 -60 Q0 -130 100 -60 M-86 -100 Q0 -160 86 -100" stroke="#D9E2EA" strokeWidth={8} fill="none" />
+            <path d="M-8 -150 Q-70 -214 -58 -146 Z M8 -150 Q70 -214 58 -146 Z" fill="#fff" />
+          </>
+        )}
+        {cabelo === 'menina' && (
           <>
             {arco(200, 340, 9, 98, 28)}
             {[-1, 1].map((l) => (
@@ -220,7 +274,7 @@ export const Pessoa = ({
             ))}
           </>
         )}
-        {adulta && [-1, 1].map((l) => <circle key={l} cx={l * 98} cy={44} r={13} fill={AMARELO} />)}
+        {adulta && cabelo !== 'quepe' && [-1, 1].map((l) => <circle key={l} cx={l * 98} cy={44} r={13} fill={AMARELO} />)}
         <ellipse cx={-62} cy={42} rx={18} ry={11} fill="#D9785A" opacity={0.6} />
         <ellipse cx={62} cy={42} rx={18} ry={11} fill="#D9785A" opacity={0.6} />
         {[-1, 1].map((l) => (
@@ -232,6 +286,7 @@ export const Pessoa = ({
                 <ellipse rx={22} ry={26} fill="#fff" />
                 <circle cx={ox * 9} cy={oy * 11} r={14} fill={TINTA} />
                 <circle cx={ox * 9 + 5} cy={oy * 11 - 5} r={5} fill="#fff" />
+                {marejado && <path d="M-19 13 Q0 40 19 13 Q0 22 -19 13 Z" fill="#7FD1F5" />}
               </>
             )}
             <path
@@ -245,6 +300,8 @@ export const Pessoa = ({
         {boca === 'riso' && <path d="M-34 48 H34 Q30 92 0 92 Q-30 92 -34 48 Z" fill="#6B1F24" />}
         {boca === 'riso' && <path d="M-30 50 H30 V60 H-30 Z" fill="#fff" />}
         {boca === 'reta' && <path d="M-18 63 H18" stroke={TINTA} strokeWidth={8} strokeLinecap="round" />}
+        {boca === 'segura' && <path d="M-30 62 q8 -12 15 0 t15 0 t15 0 t15 0" stroke={TINTA} strokeWidth={8} fill="none" strokeLinecap="round" />}
+        {boca === 'ziper' && <path d="M-34 62 H34 M-24 54 V70 M-12 54 V70 M0 54 V70 M12 54 V70 M24 54 V70" stroke="#5B6670" strokeWidth={6} strokeLinecap="round" />}
         {boca === 'aberta' && <ellipse cy={64} rx={20} ry={22} fill="#6B1F24" />}
       </g>
     </g>

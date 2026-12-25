@@ -37,7 +37,7 @@ export const Janela = ({t}: {t: number}) => (
   </g>
 );
 
-const Casarao = ({cor, l, a, x}: {cor: string; l: number; a: number; x: number}) => (
+export const Casarao = ({cor, l, a, x}: {cor: string; l: number; a: number; x: number}) => (
   <g transform={`translate(${x} ${1190 - a})`}>
     <rect width={l} height={a} fill={cor} />
     <path d={`M-14 4 L${l / 2} -84 L${l + 14} 4 Z`} fill="#B5533C" />
