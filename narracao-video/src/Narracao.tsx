@@ -13,8 +13,8 @@ import {
   useVideoConfig,
 } from 'remotion';
 
-type Palavra = {texto: string; inicio: number; fim: number};
-type Tela = {palavras: Palavra[]; fimDeFrase: boolean};
+export type Palavra = {texto: string; inicio: number; fim: number};
+export type Tela = {palavras: Palavra[]; fimDeFrase: boolean};
 export type Legendas = {duracao: number; telas: Tela[]};
 
 const FUNDOS = ['#14324F', '#4A2359', '#0F4A45', '#6B2A2A'];
@@ -54,7 +54,17 @@ const Formas = ({cor}: {cor: string}) => {
   );
 };
 
-const TextoDaTela = ({tela, inicio}: {tela: Tela; inicio: number}) => {
+export const TextoDaTela = ({
+  tela,
+  inicio,
+  topo = 0,
+  letra = 116,
+}: {
+  tela: Tela;
+  inicio: number;
+  topo?: number;
+  letra?: number;
+}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
@@ -65,10 +75,10 @@ const TextoDaTela = ({tela, inicio}: {tela: Tela; inicio: number}) => {
   });
   // Diminui a letra quando há uma palavra comprida, para nunca cortar.
   const maior = Math.max(...tela.palavras.map((p) => p.texto.length));
-  const tamanho = Math.min(116, LARGURA / (maior * 0.68));
+  const tamanho = Math.min(letra, LARGURA / (maior * 0.68));
 
   return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', top: topo, height: `calc(100% - ${topo}px)`}}>
       <div
         style={{
           width: LARGURA,
@@ -113,7 +123,7 @@ const TextoDaTela = ({tela, inicio}: {tela: Tela; inicio: number}) => {
   );
 };
 
-const useFonte = () => {
+export const useFonte = () => {
   const [espera] = useState(() => delayRender('Carregando a fonte'));
   useEffect(() => {
     document.fonts.load('800 100px Poppins', 'ação').then((f) => {

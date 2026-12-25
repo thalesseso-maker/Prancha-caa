@@ -13,6 +13,16 @@ A transcrição pode errar palavras. Para corrigir, edite `saida/minha-fala.json
 ./fazer-video.sh entrada/minha-fala.m4a saida/minha-fala.json
 ```
 
+## Roteiros com cenas desenhadas
+
+```
+./fazer-video.sh --roteiro roteiros/o-grito.json entrada/minha-fala.m4a
+```
+
+A legenda usa o texto do roteiro e as cenas seguem o ritmo da fala. Diferenças entre o roteiro e o que foi ouvido aparecem na tela, para conferir. "O grito" (TDAH, personagem Téo) está em `src/ogrito/`.
+
+## Arquivos
+
 - `transcrever.py`: áudio → palavras com tempo (faster-whisper, Whisper large-v3-turbo)
 - `src/Narracao.tsx`: cores, formas, letra e animação (Remotion)
 - `entrada/` e `saida/` ficam fora do Git, para gravações não irem para o GitHub.
