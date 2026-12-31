@@ -103,6 +103,13 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-tem
 </style>
 <style>
 .seg{margin-bottom:6px}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.fr{border:0;background:var(--card);border-radius:16px;padding:12px 14px;min-height:68px;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:0 0 0 2px color-mix(in srgb,var(--se) 38%,transparent) inset}
+.fr svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--se);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fr b{flex:1;font-size:20px;line-height:1.2;overflow-wrap:anywhere}.s1 .fr b{font-size:17px}.s3 .fr b{font-size:25px}.fr .pen{position:static}
+.fr.flash{box-shadow:0 0 0 4px var(--se) inset}
+.ref{margin-top:22px;font-size:15px}.ref summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}.ref a{color:inherit}.ref li{margin-bottom:6px}
+#dlg2 textarea,#dlg2 select{font:inherit;font-size:18px;min-height:48px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:var(--bg);color:var(--ink);width:100%}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .pc{position:relative;border:0;background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:0 0 0 2px var(--line) inset;min-height:64px}
 .pc b{font-size:18px;line-height:1.15}.pc .md{flex:none}.pc .md svg{width:70%}
@@ -246,7 +253,7 @@ let IMG=st('caa-img-v2',{});
 const save=()=>sto('caa-dados-v2',D);
 const saveImg=()=>sto('caa-img-v2',IMG);
 const opt=Object.assign({tap:true,size:'s2',rate:.95,voice:'auto'},st('caa-opt',{}));
-let tab=st('caa-tab','ess');if(!['ess','pes','ati','com','lug','dor','abc','can','cfg'].includes(tab))tab='ess';
+let tab=st('caa-tab','ess');if(!['ess','pes','ati','com','lug','fra','dor','abc','can','cfg'].includes(tab))tab='ess';
 let msg=[],edit=false,items=[];
 /* ---------- voz ---------- */
 const CL=new Set(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "agua", "andar", "arroz-e-feijao", "assistir", "b", "banheiro", "barriga", "beber-agua", "boca-ou-dentes", "braco-ou-mao", "c", "cabeca", "cafe", "cansado", "cantar", "com-medo", "comer", "costas", "d", "descansar", "dor-0", "dor-1", "dor-10", "dor-2", "dor-3", "dor-4", "dor-5", "dor-6", "dor-7", "dor-8", "dor-9", "dor", "dormir", "e", "equipe", "escrever", "espere", "estou-bem", "estou-mal", "estudar", "eu", "f", "falar", "familia", "fazer-exercicios", "fisioterapia", "frio-ou-calor", "fruta", "g", "garganta", "h", "i", "ir-a-praia", "ir-ao-dentista", "ir-ao-medico", "j", "k", "l", "lado-direito", "lado-esquerdo", "leite", "m", "minha-casa", "mudar-de-posicao", "musicoterapia", "n", "nao-sei", "nao", "o", "obrigado", "ola-ou-tchau", "olhos", "ombro", "orar", "p", "pao", "passear", "pe", "peito", "perna", "preciso-de-ajuda", "q", "quadril", "quero-conversar", "quero", "r", "remedio", "repita-por-favor", "s", "sim", "sopa", "suco", "t", "telefone", "televisao", "u", "v", "varrer-a-casa", "voce", "w", "x", "y", "z"]);
@@ -284,13 +291,70 @@ ${vs.length?'':'<p class="note">Nenhuma voz em português encontrada neste apare
 <h2 class="sec">Cópia de segurança</h2><p class="note" style="margin:0 0 8px">Salve um arquivo com seus itens, fotos, frases e músicas para passar para outro aparelho.</p><div class="tools"><button class="tb" id="exp">Salvar cópia</button><button class="tb" id="imp">Carregar cópia</button><button class="tb" id="rst">${rstArm?'Toque de novo para confirmar':'Voltar ao padrão'}</button></div>
 <p class="note">Nomes e fotos ficam só neste aparelho; nada é enviado para a internet. Símbolos: desenhos originais (não são PCS nem ARASAAC).</p>`}};
 let rstArm=false;
-const tabs=[...SEC.map(([k,l])=>[k,l]),['dor','Dor e corpo'],['abc','Letras'],['can','Cantar e falar'],['cfg','Ajustes']];
+const tabs=[...SEC.map(([k,l])=>[k,l]).flatMap(x=>x[0]==='ess'?[x,['fra','Frases prontas']]:[x]),['dor','Dor e corpo'],['abc','Letras'],['can','Cantar e falar'],['cfg','Ajustes']];
 const renderMsg=()=>{$('msg').innerHTML=msg.length?msg.map(m=>{const ic=m.id&&IMG[m.id]?`<img alt="" src="${esc(IMG[m.id])}">`:(m.k?sv(m.k):'');return `<span class="chip ${ic?'':'w'}" style="--k:var(--${m.c||'gr'})">${ic}${esc(m.t)}</span>`}).join(''):'<span class="ph">Toque nas figuras para montar a frase</span>';$('msg').scrollTop=$('msg').scrollHeight};
 const render=()=>{items=[];document.body.className=opt.size+(edit?' edit':'');
  $('tabs').innerHTML=tabs.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k==tab}">${l}</button>`).join('');
  $('rail').innerHTML=[['check','SIM','sim'],['x','NÃO','nao'],['q','NÃO SEI','ns'],['hour','ESPERE','esp']].map(([k,t,c])=>`<button class="yn ${c}" data-y="${t}">${sv(k)}${t}</button>`).join('');
  const s=SEC.find(x=>x[0]==tab);$('view').innerHTML=s?sec(...s):V[tab]();renderMsg()};
 const add=o=>{msg.push(o);renderMsg();if(opt.tap)say([{s:spoken(o.t)}])};
+/* ---------- frases prontas ---------- */
+/* Tocar fala a frase inteira. Falas da pessoa nos "Roteiros prontos" do kit de fala e braço. FR só é gravado quando alguém edita. */
+const FRASES=[['Na padaria',['BOM DIA. EU QUERO PÃO.','QUATRO, POR FAVOR.','UM CAFÉ COM LEITE.','SIM, PARA LEVAR.','AQUI ESTÁ. OBRIGADA.']],['No telefone',['OI! SOU EU.','TUDO BEM. E VOCÊ?','ARRUMEI A CASA.','QUERO. VEM NO DOMINGO.','UM BEIJO. TCHAU.']],['Falando do filme',['VI UM FILME ONTEM.','UM HOMEM DEU UM GOLPE.','O VILÃO ERA O…','NO FINAL, ELE…','GOSTEI.','NÃO GOSTEI.']]];
+const frDef=()=>FRASES.map(([t,f],g)=>({id:'fg'+g,t,f:f.map((t,i)=>({id:'fg'+g+'-'+i,t}))}));
+let FR=st('caa-frases-v1',null)||frDef();
+const saveFR=()=>sto('caa-frases-v1',FR);
+const frOf=id=>{for(const g of FR){const f=g.f.find(x=>x.id===id);if(f)return[g,f]}return[]};
+const som='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+V.fra=()=>`<div class="head"><div><h1>Frases prontas</h1><p>${edit?'Toque numa frase ou num grupo para mudar.':'Toque para falar a frase inteira.'}</p></div><div class="tools">${edit?'<button class="tb" data-f="list">Colar lista</button><button class="tb" data-f="newg">+ Grupo</button>':''}<button class="tb" id="ed" aria-pressed="${edit}">${edit?'Pronto':'Editar'}</button></div></div>
+${FR.length?'':'<p class="empty">Nenhuma frase ainda. Toque em Editar e depois em Colar lista ou + Grupo.</p>'}
+${FR.map(g=>`<div class="head" style="margin:20px 0 10px"><h2 class="sec" style="margin:0">${esc(g.t)}</h2>${edit?`<button class="tb" data-f="edg" data-v="${esc(g.id)}">Editar grupo</button>`:''}</div><div class="fl">${g.f.map(f=>`<button class="fr" data-f="${edit?'edf':'say'}" data-v="${esc(f.id)}">${edit?'':som}<b>${esc(f.t)}</b>${edit?'<span class="pen">Editar</span>':''}</button>`).join('')}${edit?`<button class="fr addc" data-f="newf" data-v="${esc(g.id)}"><b>+ NOVA FRASE</b></button>`:''}</div>`).join('')}
+<details class="ref"><summary>Sobre esta aba: origem e referências</summary>
+<p><b>Uso na Terapia Ocupacional:</b> apoiar a participação em ocupações como comprar, telefonar e conversar. Escolha as frases com a pessoa, a partir das situações em que ela precisa falar.</p>
+<p><b>Origem:</b> a aba, os três grupos e as frases iniciais foram criados pelo Claude, a pedido do terapeuta ocupacional. As frases são as falas dos roteiros do kit “Fala e braço direito”, que segue o modelo de treino de roteiros (script training), da fonoaudiologia.</p>
+<p><b>O que já foi testado:</b> o treino de roteiros e outros sistemas com frases guardadas, em adultos com afasia. <b>O que é sugestão:</b> esta aba e estas frases, ainda não testadas. Ouvir o aparelho não é o mesmo que treinar a fala.</p>
+<ul>
+<li>Cherney LR et al. Dose considerations and generalization following script training for poststroke aphasia: a randomized factorial clinical trial. J Speech Lang Hear Res, 2026;69(10):4567-4586. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13678535" target="_blank" rel="noopener">Abrir</a></li>
+<li>Kaye RC, Cherney LR. Script templates: a practical approach to script training in aphasia. Topics in Language Disorders, 2016;36(2):136-153. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5006751/" target="_blank" rel="noopener">Abrir</a></li>
+<li>Waller A et al. Evaluating the use of TalksBac, a predictive communication device for nonfluent adults with aphasia. Int J Lang Commun Disord, 1998;33(1):45-70. Frases pessoais guardadas no aparelho; estudo com 4 pessoas, 2 melhoraram na conversa. <a href="https://doi.org/10.1080/136828298247929" target="_blank" rel="noopener">Abrir</a></li>
+<li>Franco EC. Intervenção nas afasias com o uso da comunicação suplementar e/ou alternativa. Dissertação (mestrado), USP, Bauru, 2012. <a href="https://teses.usp.br/teses/disponiveis/25/25143/tde-12062012-155950/en.php" target="_blank" rel="noopener">Abrir</a></li>
+<li>Assef CA, Garros DSC, Oliveira JP, Rocha ANDC. Comunicação suplementar e alternativa na população idosa e sua relação com as atividades de vida diária: uma revisão sistemática. Distúrb Comun, 2021;33(3). Só 3 estudos incluídos; ainda há pouca pesquisa ligando a CSA às AVDs. <a href="https://repositorio.ufmg.br/bitstream/1843/68552/2/Comunica%c3%a7%c3%a3o%20suplementar%20e%20alternativa%20na%20popula%c3%a7%c3%a3o%20idosa%20e%20sua%20rela%c3%a7%c3%a3o%20com%20as%20atividades%20de%20vida%20di%c3%a1ria_%20uma%20revis%c3%a3o%20sistem%c3%a1tica.pdf" target="_blank" rel="noopener">Abrir</a></li>
+<li>AOTA. Enquadramento da prática da terapia ocupacional: domínio e processo. 4ª ed. Versão portuguesa, Politécnico de Leiria, 2021. <a href="https://iconline.ipleiria.pt/bitstreams/0f6f10ad-f477-4de6-a5e3-50d361d332fc/download" target="_blank" rel="noopener">Abrir</a></li>
+</ul><p>Não substitui avaliação profissional.</p></details>`;
+let fd=null;// diálogo: {k:'f'|'g'|'l',id,g,t,del}
+const drawFd=()=>{const e=fd,box=$('dlg2');box.innerHTML=`<form class="box" id="fdf"><h2>${e.k==='l'?'Colar lista de frases':e.k==='g'?(e.id?'Editar grupo':'Novo grupo'):(e.id?'Editar frase':'Nova frase')}</h2>
+${e.k==='l'?`<p class="note" style="margin:0">Uma frase por linha. Linha terminada em dois-pontos vira um grupo novo, por exemplo: <b>No mercado:</b></p><label>Frases<textarea id="fx" rows="9">${esc(e.t)}</textarea></label>`
+:`<label>${e.k==='g'?'Nome do grupo':'Frase'}<input id="fx" maxlength="${e.k==='g'?40:160}" value="${esc(e.t)}" autocomplete="off"${e.k==='g'?' style="text-transform:none"':''}></label>`}
+${e.k==='f'?`<label>Grupo<select id="fg">${FR.map(g=>`<option value="${esc(g.id)}"${g.id===e.g?' selected':''}>${esc(g.t)}</option>`).join('')}</select></label>`:''}
+${e.id?`<div class="tools"><button type="button" class="tb" data-f="up">▲ Subir</button><button type="button" class="tb" data-f="down">▼ Descer</button><button type="button" class="tb del" data-f="del">${e.del?(e.k==='g'?'Toque de novo: exclui o grupo e as frases':'Toque de novo para excluir'):'Excluir'}</button></div>`:''}
+<div class="tools end"><button type="button" class="tb" data-f="x">Cancelar</button><button type="button" class="tb ok" data-f="ok">Salvar</button></div></form>`;box.hidden=false};
+const openFd=o=>{fd={id:null,g:null,t:'',del:false,...o};drawFd();setTimeout(()=>$('fx')&&$('fx').focus(),30)};
+const closeFd=()=>{fd=null;$('dlg2').hidden=true;$('dlg2').innerHTML=''};
+const frLista=txt=>{let g=null;for(const l of txt.split(/\r?\n/)){const t=l.replace(/^\s*(?:[-•*–]|\d+[.)])\s+/,'').trim();if(!t)continue;
+ if(/:$/.test(t)){const n=t.slice(0,-1).trim().slice(0,40);if(!n)continue;g=FR.find(x=>x.t.toLowerCase()===n.toLowerCase());if(!g){g={id:nid(),t:n,f:[]};FR.push(g)}continue}
+ if(!g){g=FR.find(x=>x.t==='Minhas frases');if(!g){g={id:nid(),t:'Minhas frases',f:[]};FR.push(g)}}
+ g.f.push({id:nid(),t:t.toUpperCase().slice(0,160)})}};
+const okFd=()=>{const t=$('fx').value.trim();if(!t){$('fx').focus();return}
+ if(fd.k==='l')frLista(t);
+ else if(fd.k==='g'){if(fd.id)FR.find(g=>g.id===fd.id).t=t;else FR.push({id:nid(),t,f:[]})}
+ else{const to=FR.find(g=>g.id===$('fg').value),T=t.toUpperCase();if(fd.id){const[g,f]=frOf(fd.id);f.t=T;if(g!==to){g.f.splice(g.f.indexOf(f),1);to.f.push(f)}}else to.f.push({id:nid(),t:T})}
+ saveFR();closeFd();render()};
+document.addEventListener('submit',e=>{if(fd){e.preventDefault();okFd()}});
+document.addEventListener('click',e=>{if(fd&&e.target===$('dlg2')){closeFd();return}
+ const b=e.target.closest('button[data-f]');if(!b)return;const a=b.dataset.f,v=b.dataset.v;
+ if(a==='say'){const f=frOf(v)[1];if(!f)return;msg=[];add({t:f.t,c:'se'});b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),250);return}
+ if(a==='list'){openFd({k:'l'});return}
+ if(a==='newg'){openFd({k:'g'});return}
+ if(a==='newf'){openFd({k:'f',g:v});return}
+ if(a==='edg'){const g=FR.find(x=>x.id===v);openFd({k:'g',id:v,t:g.t});return}
+ if(a==='edf'){const[g,f]=frOf(v);openFd({k:'f',id:v,g:g.id,t:f.t});return}
+ if(!fd)return;
+ if(a==='x'){closeFd();return}
+ if(a==='ok'){okFd();return}
+ const L=fd.k==='g'?FR:frOf(fd.id)[0].f,i=L.findIndex(x=>x.id===fd.id);
+ if(a==='del'){if(!fd.del){fd.del=true;b.textContent=fd.k==='g'?'Toque de novo: exclui o grupo e as frases':'Toque de novo para excluir';return}L.splice(i,1);saveFR();closeFd();render();return}
+ const j=i+(a==='up'?-1:1);if(j>=0&&j<L.length){[L[i],L[j]]=[L[j],L[i]];saveFR();render()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fd)closeFd()});
 /* ---------- edição ---------- */
 let ed=null;// {s,id,t,k,img,del}
 const openEd=(s,id)=>{const it=id?D[s].find(x=>x.id===id):null;ed={s,id,t:it?it.t:'',k:it?it.k:(SEC.find(x=>x[0]==s)[3]),img:id?IMG[id]||null:null,del:false,pick:false};drawEd();$('dlg').hidden=false;setTimeout(()=>$('dn').focus(),30)};
@@ -331,9 +395,9 @@ document.addEventListener('click',e=>{
  if(b.dataset.add){openEd(b.dataset.add);return}
  if(b.dataset.voice){opt.voice=b.dataset.voice;sto('caa-opt',opt);render();if(opt.voice==='rec')clips(['eu','quero','agua']);else device('Olá, eu quero água.',opt.voice);return}
  if(b.dataset.o){const o=b.dataset.o,v=b.dataset.v;opt[o]=o=='tap'?v=='1':o=='rate'?+v:v;sto('caa-opt',opt);render();return}
- if(b.id==='exp'){(async()=>{const blob=new Blob([JSON.stringify({v:2,D,IMG,...await expCanto()})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prancha-caa-copia.json';document.body.appendChild(a);a.click();a.remove()})();return}
+ if(b.id==='exp'){(async()=>{const blob=new Blob([JSON.stringify({v:2,D,IMG,FR,...await expCanto()})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prancha-caa-copia.json';document.body.appendChild(a);a.click();a.remove()})();return}
  if(b.id==='imp'){$('bk').click();return}
- if(b.id==='rst'){if(!rstArm){rstArm=true;render();return}D={};for(const[s]of SEC)D[s]=defaults(s);IMG={};save();saveImg();rstArm=false;render();return}
+ if(b.id==='rst'){if(!rstArm){rstArm=true;render();return}D={};for(const[s]of SEC)D[s]=defaults(s);IMG={};FR=frDef();try{localStorage.removeItem('caa-frases-v1')}catch(_){}save();saveImg();rstArm=false;render();return}
  if(b.dataset.bk){$('back').click();return}
  if(b.dataset.l!==undefined){const l=b.dataset.l,last=msg[msg.length-1];
   if(l==' '){if(last&&last.w2&&!last.t.endsWith(' ')){last.t+=' ';renderMsg()}return}
@@ -342,13 +406,13 @@ document.addEventListener('click',e=>{
   if(edit&&o.s){openEd(o.s,o.id);return}
   add({...o});b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),250)}
 });
-$('bk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j&&j.D){D=j.D;for(const[s]of SEC)if(!D[s])D[s]=defaults(s);IMG=j.IMG||{};save();saveImg();await impCanto(j);render();note('Cópia carregada.')}}catch(err){note('Esse arquivo não é uma cópia da prancha.')}};
+$('bk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j&&j.D){D=j.D;for(const[s]of SEC)if(!D[s])D[s]=defaults(s);IMG=j.IMG||{};if(Array.isArray(j.FR)){FR=j.FR;saveFR()}save();saveImg();await impCanto(j);render();note('Cópia carregada.')}}catch(err){note('Esse arquivo não é uma cópia da prancha.')}};
 $('say').onclick=e=>{e.stopPropagation();if(msg.length)say(msg.map(m=>({s:spoken(m.t.trim()),t:m.t.trim(),w2:m.w2})).filter(p=>p.s))};
 $('back').onclick=e=>{e.stopPropagation();const l=msg[msg.length-1];if(l&&l.w2&&l.t.length>1)l.t=l.t.slice(0,-1);else msg.pop();renderMsg()};
 $('clr').onclick=e=>{e.stopPropagation();msg=[];renderMsg()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)closeEd()});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(tab==='cfg'&&!ed)render()}}catch(e){}
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));let r=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!r&&!ed){r=true;location.reload()}})}
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));let r=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!r&&!ed&&!fd){r=true;location.reload()}})}
 /* ---------- cantar e falar ---------- */
 /* Frases em duas notas (inspirado na Terapia de Entonação Melódica). Voz: a do aparelho (Ajustes); melodia: tom de apoio lá3/dó4. */
 const CANTO=[{"id":"ola","n":1,"s":[["O",0,0,0],["LÁ",1,0,0]]},{"id":"agua","n":1,"s":[["Á",1,0,0],["GUA",0,0,0]]},{"id":"bom-dia","n":1,"s":[["BOM",0,0,0],["DI",1,0,1],["A",0,0,1]]},{"id":"estou-bem","n":1,"s":[["ES",0,0,0],["TOU",1,0,0],["BEM",1,0,1]]},{"id":"tenho-dor","n":1,"s":[["TE",1,0,0],["NHO",0,0,0],["DOR",1,0,1]]},{"id":"quero-agua","n":2,"s":[["QUE",1,0,0],["RO",0,0,0],["Á",1,0,1],["GUA",0,0,1]]},{"id":"quero-cafe","n":2,"s":[["QUE",1,0,0],["RO",0,0,0],["CA",0,0,1],["FÉ",1,0,1]]},{"id":"quero-dormir","n":2,"s":[["QUE",1,0,0],["RO",0,0,0],["DOR",0,0,1],["MIR",1,0,1]]},{"id":"eu-te-amo","n":2,"s":[["EU",0,0,0],["TE",0,0,1],["A",1,0,2],["MO",0,0,2]]},{"id":"vamos-passear","n":2,"s":[["VA",1,0,0],["MOS",0,0,0],["PAS",0,0,1],["SE",0,0,1],["AR",1,0,1]]},{"id":"ate-amanha","n":2,"s":[["A",0,0,0],["TÉ",1,0,0],["A",0,0,1],["MA",0,0,1],["NHÃ",1,0,1]]},{"id":"quero-conversar","n":2,"s":[["QUE",1,0,0],["RO",0,0,0],["CON",0,0,1],["VER",0,0,1],["SAR",1,0,1]]},{"id":"preciso-ajuda","n":3,"s":[["PRE",0,0,0],["CI",1,0,0],["SO",0,0,0],["DE",0,0,1],["A",0,0,2],["JU",1,0,2],["DA",0,0,2]]},{"id":"quero-banheiro","n":3,"s":[["QUE",1,0,0],["RO",0,0,0],["IR",1,0,1],["AO",0,0,2],["BA",0,0,3],["NHEI",1,0,3],["RO",0,0,3]]},{"id":"mudar-posicao","n":3,"s":[["QUE",1,0,0],["RO",0,0,0],["MU",0,0,1],["DAR",1,0,1],["DE",0,0,2],["PO",0,0,3],["SI",0,0,3],["ÇÃO",1,0,3]]},{"id":"falar-familia","n":3,"s":[["QUE",1,0,0],["RO",0,0,0],["FA",0,0,1],["LAR",1,0,1],["COM",0,0,2],["A",0,0,3],["FA",0,0,4],["MÍ",1,0,4],["LIA",0,0,4]]}];
